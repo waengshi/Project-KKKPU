@@ -17,8 +17,8 @@ export default function Paths() {
           const places = data.organizations.filter((o) => o.paths.includes(p.id)).length
           return (
             <Link key={p.id} to={`/paths/${p.id}`} className="card-link">
-              <article className="card" style={{ borderTop: `4px solid ${p.color}`, height: '100%' }}>
-                <div className="dhead"><h2 className="dname">{L(p.name)}</h2><ChevIcon /></div>
+              <article className="card" style={{ height: '100%', ['--pc' as string]: `var(--p-${p.id})` }}>
+                <div className="dhead"><h2 className="dname"><span className="pc-mark" aria-hidden="true" />{L(p.name)}</h2><ChevIcon /></div>
                 <p className="dtext">{L(p.summary)}</p>
                 <div className="tags">
                   <span className="tag">{t('missions')}: {p.missions.length}</span>
