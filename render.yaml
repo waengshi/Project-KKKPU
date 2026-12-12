@@ -1,0 +1,51 @@
+# Render Blueprint: публичный сайт YouthEra Семей (Static Site на CDN Render, HTTPS включён автоматически).
+# Документация: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    runtime: static
+    name: youthera-semey
+    branch: main
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    # До дедлайна: каждый коммит в main выкладывается автоматически.
+    # После сдачи переключите на 'off' (см. docs/TEAM.md, раздел «Заморозка версии для жюри»).
+    autoDeployTrigger: commit
+    pullRequestPreviewsEnabled: false
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # Публичные значения Supabase (попадают в браузер). Секретные ключи сюда НЕ добавлять.
+      - key: VITE_SUPABASE_URL
+        sync: false
+      - key: VITE_SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: VITE_REPO_URL
+        sync: false
+    routes:
+      # SPA: любой адрес без файла отдаёт index.html, React Router сам показывает нужную страницу
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      # Подложка OpenStreetMap требует Referer, поэтому не no-referrer
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      - path: /*
+        name: Permissions-Policy
+        value: camera=(), microphone=(), geolocation=(), payment=()
+      - path: /*
+        name: Content-Security-Policy
+        value: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://tile.openstreetmap.org; connect-src 'self' https://*.supabase.co wss://*.supabase.co; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      - path: /index.html
+        name: Cache-Control
+        value: no-cache

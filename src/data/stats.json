@@ -1,0 +1,50 @@
+[
+  {
+    "id": "wage-abai-2026q2",
+    "region": { "ru": "Область Абай", "kk": "Абай облысы" },
+    "indicator": "wage", "value": 422043, "unit": "kzt",
+    "period": { "ru": "II квартал 2026", "kk": "2026 жылғы II тоқсан" },
+    "sourceUrl": "https://stat.gov.kz/ru/region/abay/",
+    "checkedAt": "2026-12-13"
+  },
+  {
+    "id": "wage-astana-2026q2",
+    "region": { "ru": "Астана", "kk": "Астана" },
+    "indicator": "wage", "value": 647920, "unit": "kzt",
+    "period": { "ru": "II квартал 2026", "kk": "2026 жылғы II тоқсан" },
+    "sourceUrl": "https://stat.gov.kz/ru/region/astana/",
+    "checkedAt": "2026-12-13"
+  },
+  {
+    "id": "wage-almaty-2026q2",
+    "region": { "ru": "Алматы", "kk": "Алматы" },
+    "indicator": "wage", "value": 610371, "unit": "kzt",
+    "period": { "ru": "II квартал 2026", "kk": "2026 жылғы II тоқсан" },
+    "sourceUrl": "https://stat.gov.kz/ru/region/almaty/",
+    "checkedAt": "2026-12-13"
+  },
+  {
+    "id": "unemp-abai-2026q3",
+    "region": { "ru": "Область Абай", "kk": "Абай облысы" },
+    "indicator": "unemployment", "value": 4.6, "unit": "percent",
+    "period": { "ru": "III квартал 2026", "kk": "2026 жылғы III тоқсан" },
+    "sourceUrl": "https://stat.gov.kz/ru/region/abay/",
+    "checkedAt": "2026-12-13"
+  },
+  {
+    "id": "unemp-astana-2026q3",
+    "region": { "ru": "Астана", "kk": "Астана" },
+    "indicator": "unemployment", "value": 4.2, "unit": "percent",
+    "period": { "ru": "III квартал 2026", "kk": "2026 жылғы III тоқсан" },
+    "sourceUrl": "https://stat.gov.kz/ru/region/astana/",
+    "checkedAt": "2026-12-13"
+  },
+  {
+    "id": "unemp-almaty-2026q3",
+    "region": { "ru": "Алматы", "kk": "Алматы" },
+    "indicator": "unemployment", "value": 4.5, "unit": "percent",
+    "period": { "ru": "III квартал 2026", "kk": "2026 жылғы III тоқсан" },
+    "sourceUrl": "https://stat.gov.kz/ru/region/almaty/",
+    "checkedAt": "2026-12-13"
+  }
+]
