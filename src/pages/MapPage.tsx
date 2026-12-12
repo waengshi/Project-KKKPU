@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { useLang } from '../i18n/LangContext'
 import { useData } from '../lib/DataContext'
 import { isConstrainedNetwork } from '../lib/net'
+import { LITE } from '../lib/device'
 import { DataBar } from '../components/DataBar'
 import { ErrorBoundary } from '../components/ErrorBoundary'
 import { OrgDetails } from '../components/OrgDetails'
@@ -16,7 +17,7 @@ export default function MapPage() {
   const { data } = useData()
   const [params, setParams] = useSearchParams()
   const { filtered, cat, setCat, q, setQ } = useOrgFilter(data.organizations)
-  const [mapWanted, setMapWanted] = useState(() => !isConstrainedNetwork())
+  const [mapWanted, setMapWanted] = useState(() => !LITE && !isConstrainedNetwork())
   const selectedId = params.get('org')
   const selected = useMemo(() => data.organizations.find((o) => o.id === selectedId), [data.organizations, selectedId])
 
@@ -26,7 +27,7 @@ export default function MapPage() {
     setParams(next, { replace: true })
   }
 
-  const colorOf = (id: string) => data.categories.find((c) => c.id === id)?.color ?? 'var(--cyan)'
+  const colorOf = (id: string) => data.categories.find((c) => c.id === id)?.color ?? 'var(--river)'
 
   const placeholder = (text: string, withButton: boolean) => (
     <div className="map-placeholder">
@@ -61,7 +62,7 @@ export default function MapPage() {
                 />
               </Suspense>
             </ErrorBoundary>
-          ) : placeholder(t('mapSlow'), true)}
+          ) : placeholder(LITE ? t('mapLite') : t('mapSlow'), true)}
         </div>
 
         <aside className="side" aria-label={t('listTitle')}>

@@ -1,7 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
 import { useLang } from '../i18n/LangContext'
 import { useData } from '../lib/DataContext'
-import { useReveal } from '../lib/useReveal'
 import { StatusBadge } from '../components/Status'
 import { BackIcon, ExtIcon } from '../components/Icons'
 import { DataBar } from '../components/DataBar'
@@ -12,22 +11,21 @@ export default function PathDetail() {
   const { t, L, lang } = useLang()
   const { data } = useData()
   const path = data.paths.find((p) => p.id === id)
-  const scope = useReveal<HTMLDivElement>([id])
   if (!path) return <NotFound />
 
   const places = data.organizations.filter((o) => o.paths.includes(path.id))
   const opps = data.opportunities.filter((o) => o.path === path.id).sort((a, b) => Number(a.status === 'demo') - Number(b.status === 'demo') || a.minAge - b.minAge)
-  const catColor = (c: string) => data.categories.find((x) => x.id === c)?.color ?? 'var(--cyan)'
+  const catColor = (c: string) => data.categories.find((x) => x.id === c)?.color ?? 'var(--river)'
   // Обычная ссылка на поиск hh.kz по Семею (area=185 в справочнике hh). Вакансии не копируются.
   const hh = `https://hh.kz/search/vacancy?area=185&text=${encodeURIComponent(path.hhQuery[lang] || path.hhQuery.ru)}`
   const cost = (c: string) => (c === 'free' ? t('free') : c === 'paid' ? t('paid') : t('unknownCost'))
 
   return (
-    <div className="wrap" ref={scope}>
+    <div className="wrap">
       <div className="pathhead">
         <Link to="/paths" className="link-btn" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, paddingLeft: 0, textDecoration: 'none' }}><BackIcon size={18} /> {t('pathsTitle')}</Link>
-        <h1 className="h1" style={{ marginTop: 8, color: path.color }} data-reveal>{L(path.name)}</h1>
-        <p className="sub" data-reveal>{L(path.summary)}</p>
+        <h1 className="h1" style={{ marginTop: 8, color: path.color }}>{L(path.name)}</h1>
+        <p className="sub">{L(path.summary)}</p>
         <DataBar />
       </div>
 
@@ -36,7 +34,7 @@ export default function PathDetail() {
           <div className="label">{t('missions')}</div>
           <div className="stack">
             {path.missions.map((m, i) => (
-              <div className="mission" key={m.id} data-reveal>
+              <div className="mission" key={m.id}>
                 <div className="num" style={{ background: path.color }}>{i + 1}</div>
                 <div>
                   <div className="stitle" style={{ marginTop: 0 }}>{L(m.title)}</div>
@@ -62,7 +60,7 @@ export default function PathDetail() {
           <div className="label">{t('opportunities')}</div>
           <div className="stack">
             {opps.map((o) => (
-              <div className="card" key={o.id} data-reveal style={{ padding: 14 }}>
+              <div className="card" key={o.id} style={{ padding: 14 }}>
                 <div className="stitle" style={{ marginTop: 0 }}>{L(o.title)}</div>
                 {o.description && <p className="sdesc">{L(o.description)}</p>}
                 <div className="tags">

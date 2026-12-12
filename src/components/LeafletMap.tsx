@@ -20,8 +20,8 @@ function icon(color: string, selected: boolean) {
   return L.divIcon({
     className: '',
     html: `<div class="pin${selected ? ' sel' : ''}" style="background:${color}"></div>`,
-    iconSize: selected ? [30, 30] : [22, 22],
-    iconAnchor: selected ? [15, 30] : [11, 22],
+    iconSize: selected ? [30, 30] : [20, 20],
+    iconAnchor: selected ? [15, 15] : [10, 10],
   })
 }
 
@@ -49,6 +49,7 @@ export default function LeafletMap({ orgs, categories, selectedId, onSelect, lan
     <div style={{ position: 'relative', height: '100%' }}>
       <MapContainer center={SEMEY} zoom={13} scrollWheelZoom style={{ height: '100%', width: '100%' }} attributionControl>
         <TileLayer
+          className="paper-tiles"
           url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
           maxZoom={19}
@@ -58,21 +59,19 @@ export default function LeafletMap({ orgs, categories, selectedId, onSelect, lan
           <Marker
             key={o.id}
             position={[o.lat, o.lng]}
-            icon={icon(colors[o.category] ?? '#35E0F2', o.id === selectedId)}
+            icon={icon(colors[o.category] ?? '#1F6E9C', o.id === selectedId)}
             eventHandlers={{ click: () => onSelect(o.id) }}
             keyboard
             title={o.name[lang]}
             alt={o.name[lang]}
           >
-            <Tooltip direction="top" offset={[0, -20]}>{o.name[lang]}</Tooltip>
+            <Tooltip direction="top" offset={[0, -12]}>{o.name[lang]}</Tooltip>
           </Marker>
         ))}
         <Fly orgs={orgs} selected={selected} />
       </MapContainer>
       {tileErrors > 4 && (
-        <div className="banner" style={{ position: 'absolute', left: 12, right: 12, bottom: 12, zIndex: 500, margin: 0, background: 'var(--bg)' }}>
-          {tilesFailedText}
-        </div>
+        <div className="banner map-banner">{tilesFailedText}</div>
       )}
     </div>
   )

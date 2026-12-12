@@ -3,16 +3,24 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#13102B" />
-    <meta name="description" content="YouthEra Семей: тест профориентации для 8–11 классов, карта колледжей, университетов и площадок Семея, план на 30 дней. На русском и казахском." />
+    <meta name="theme-color" content="#F4EFE4" />
+    <meta name="description" content="YouthEra Семей: бесплатный помощник по профориентации Ертіс для 8–11 классов. Разговор вместо теста, маршрут на 30 дней по реальным местам Семея, карта колледжей и университетов. На казахском и русском." />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Oswald:wght@600&display=swap" />
-    <title>YouthEra Семей: мой город, моя профессия</title>
+    <!-- Первый экран до загрузки скриптов: бумага и шапка, чтобы на медленном интернете не было белого экрана -->
+    <style>
+      body { margin: 0; background: #f4efe4; color: #1b2430; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+      .boot-head { height: 56px; border-bottom: 1px solid #d9d0bf; display: flex; align-items: center; gap: 8px; padding: 0 20px; font: 600 18px Georgia, serif; }
+      .boot-head svg { color: #1f6e9c; }
+      .boot-body { max-width: 1120px; margin: 0 auto; padding: 32px 20px; }
+      .boot-line { height: 14px; border-radius: 7px; background: #ebe4d5; margin: 0 0 14px; }
+    </style>
+    <title>YouthEra Семей: профориентация с помощником Ертіс</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="boot-head"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M2 9c4-3 7 3 11 0s7-3 11 0M2 16c4-3 7 3 11 0s7-3 11 0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /></svg>YouthEra · Семей</div>
+      <div class="boot-body" aria-hidden="true"><div class="boot-line" style="width:40%"></div><div class="boot-line" style="width:85%;height:34px"></div><div class="boot-line" style="width:70%;height:34px"></div><div class="boot-line" style="width:60%"></div></div>
+    </div>
     <noscript>Для работы сайта включите JavaScript. / Сайт жұмыс істеуі үшін JavaScript қосыңыз.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -1,4 +1,4 @@
-import { supabase } from './supabase'
+import { selectAll, supabaseConfigured } from './supabase'
 import { withTimeout } from './net'
 import type {
   CareerPath, Category, Dataset, Opportunity, Organization, RegionalStat, SourceRef,
@@ -102,27 +102,22 @@ export function mapStat(r: Row): RegionalStat {
  * а вызывающий код показывает кэш или встроенную копию.
  */
 export async function fetchLiveDataset(): Promise<{ data: Dataset; updatedAt: string }> {
-  if (!supabase) throw new Error('not_configured')
-  const db = supabase
+  if (!supabaseConfigured) throw new Error('not_configured')
   return withTimeout(async (signal) => {
-    const q = (table: string) => db.from(table).select('*').abortSignal(signal)
-    const [cats, orgs, paths, skills, missions, opps, stats] = await Promise.all([
+    const q = (table: string) => selectAll<Row>(table, signal)
+    const [cats, orgRows, paths, skills, missions, opps, stats] = await Promise.all([
       q('categories'), q('organizations'), q('career_paths'), q('skills'),
       q('career_missions'), q('opportunities'), q('regional_stats'),
     ])
-    for (const res of [cats, orgs, paths, skills, missions, opps, stats]) {
-      if (res.error) throw new Error(res.error.message)
-    }
-    const orgRows = (orgs.data ?? []) as Row[]
     if (orgRows.length === 0) throw new Error('empty')
     const data: Dataset = {
-      categories: (cats.data as Row[]).map(mapCategory).sort((a, b) => a.sort - b.sort),
+      categories: cats.map(mapCategory).sort((a, b) => a.sort - b.sort),
       organizations: orgRows.map(mapOrganization),
-      paths: (paths.data as Row[])
+      paths: paths
         .sort((a, b) => Number(a.sort) - Number(b.sort))
-        .map((p) => mapPath(p, skills.data as Row[], missions.data as Row[])),
-      opportunities: (opps.data as Row[]).map(mapOpportunity),
-      stats: (stats.data as Row[]).map(mapStat),
+        .map((p) => mapPath(p, skills, missions)),
+      opportunities: opps.map(mapOpportunity),
+      stats: stats.map(mapStat),
     }
     const updatedAt = orgRows
       .map((r) => s(r.updated_at))

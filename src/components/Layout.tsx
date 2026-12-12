@@ -1,36 +1,37 @@
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useEffect } from 'react'
 import { useLang } from '../i18n/LangContext'
-import { HomeIcon, MapIcon, PinIcon, QuizIcon, RouteIcon } from './Icons'
+import { AUTO_LITE, LITE, setLite } from '../lib/device'
+import { ChatIcon, HomeIcon, MapIcon, RouteIcon } from './Icons'
 import { ErrorBoundary } from './ErrorBoundary'
+import { MentorDock } from './MentorDock'
 
 export function Layout() {
   const { t, lang, setLang } = useLang()
   const { pathname } = useLocation()
+  const chatPage = pathname.startsWith('/mentor')
 
-  // Новая страница — наверх и фокус на содержимое (для экранных читалок)
-  useEffect(() => {
-    window.scrollTo(0, 0)
-  }, [pathname])
+  // Новая страница — наверх
+  useEffect(() => { window.scrollTo(0, 0) }, [pathname])
 
   const nav = [
     { to: '/', label: t('navHome'), icon: <HomeIcon />, end: true },
-    { to: '/test', label: t('navTest'), icon: <QuizIcon /> },
+    { to: '/mentor', label: t('navMentor'), icon: <ChatIcon /> },
     { to: '/map', label: t('navMap'), icon: <MapIcon /> },
     { to: '/paths', label: t('navPaths'), icon: <RouteIcon /> },
   ]
 
   return (
-    <>
+    <div className={'app' + (chatPage ? ' app-chat' : '')}>
       <a className="skip-link" href="#main">{t('skip')}</a>
       <header className="site-header">
         <div className="wrap">
           <NavLink to="/" className="brand" aria-label="YouthEra Семей">
-            <PinIcon color="#35E0F2" />
-            <span>YOUTH<b>ERA</b> · {lang === 'kk' ? 'СЕМЕЙ' : 'СЕМЕЙ'}</span>
+            <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M2 9c4-3 7 3 11 0s7-3 11 0M2 16c4-3 7 3 11 0s7-3 11 0" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>
+            <span>YouthEra<span className="brand-city"> · Семей</span></span>
           </NavLink>
           <nav className="nav" aria-label={t('menu')}>
-            {nav.map((n) => <NavLink key={n.to} to={n.to} end={n.end}>{n.label}</NavLink>)}
+            {nav.slice(1).map((n) => <NavLink key={n.to} to={n.to}>{n.label}</NavLink>)}
             <NavLink to="/organizations">{t('navList')}</NavLink>
             <NavLink to="/sources">{t('navSources')}</NavLink>
           </nav>
@@ -47,20 +48,28 @@ export function Layout() {
         </ErrorBoundary>
       </main>
 
-      <footer className="site-footer">
-        <div className="wrap">
-          <span>{t('footerNote')}</span>
-          <span>
-            <NavLink to="/organizations">{t('navList')}</NavLink> · <NavLink to="/sources">{t('navSources')}</NavLink> · {t('footerMap')}
-          </span>
-        </div>
-      </footer>
+      {!chatPage && (
+        <footer className="site-footer">
+          <div className="orn" aria-hidden="true" />
+          <div className="wrap">
+            <span>{t('footerNote')}</span>
+            <span>
+              <NavLink to="/organizations">{t('navList')}</NavLink> · <NavLink to="/sources">{t('navSources')}</NavLink> · {t('footerMap')}
+            </span>
+            <button type="button" className="link-btn lite-toggle" onClick={() => setLite(!LITE)} title={AUTO_LITE ? 'auto' : undefined}>
+              {LITE ? t('liteOn') : t('liteOff')}
+            </button>
+          </div>
+        </footer>
+      )}
+
+      <MentorDock />
 
       <nav className="tabbar" aria-label={t('menu')}>
         {nav.map((n) => (
           <NavLink key={n.to} to={n.to} end={n.end}>{n.icon}<span>{n.label}</span></NavLink>
         ))}
       </nav>
-    </>
+    </div>
   )
 }

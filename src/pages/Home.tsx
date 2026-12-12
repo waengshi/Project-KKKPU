@@ -1,50 +1,64 @@
 import { Link } from 'react-router-dom'
-import { useRef } from 'react'
-import gsap from 'gsap'
-import { useGSAP } from '@gsap/react'
+import { useEffect, useRef } from 'react'
 import { useLang } from '../i18n/LangContext'
 import { useData } from '../lib/DataContext'
-import { useReveal } from '../lib/useReveal'
+import { canAnimate } from '../lib/device'
 import { ChevIcon } from '../components/Icons'
 
-gsap.registerPlugin(useGSAP)
+const ASK = [
+  { ru: 'Где в Семее учиться на повара?', kk: 'Семейде аспаздыққа қайда оқуға болады?' },
+  { ru: 'Сколько платят в области Абай?', kk: 'Абай облысында қанша жалақы төлейді?' },
+  { ru: 'Что такое ЕНТ и как поступить?', kk: 'ҰБТ деген не және қалай түсуге болады?' },
+  { ru: 'Где Дворец молодёжи?', kk: 'Жастар сарайы қайда?' },
+  { ru: 'Хочу работать с детьми', kk: 'Балалармен жұмыс істегім келеді' },
+]
 
-/** Схематичная иллюстрация: Иртыш, кварталы и метки возможностей (не карта, просто образ) */
-function HeroArt() {
+/**
+ * Рисунок Семея одной линией: подвесной мост через Иртыш и маршрут школьника вдоль реки.
+ * Это образ, а не карта. Анимация — только на нормальных устройствах (GSAP грузится отдельно).
+ */
+function HeroArt({ label }: { label: string }) {
   const ref = useRef<SVGSVGElement>(null)
-  useGSAP(() => {
-    const mm = gsap.matchMedia()
-    mm.add('(prefers-reduced-motion: no-preference)', () => {
-      gsap.from('.hp', { y: -40, autoAlpha: 0, duration: 0.7, ease: 'bounce.out', stagger: 0.12, delay: 0.2 })
-      gsap.from('.river', { strokeDashoffset: 900, duration: 1.6, ease: 'power2.out' })
-      gsap.to('.pulse', { scale: 1.8, autoAlpha: 0, transformOrigin: '50% 50%', duration: 1.8, repeat: -1, ease: 'power1.out', stagger: 0.6 })
+  useEffect(() => {
+    if (!canAnimate() || !ref.current) return
+    let kill: (() => void) | undefined
+    let cancelled = false
+    void import('gsap').then(({ gsap }) => {
+      if (cancelled || !ref.current) return
+      const ctx = gsap.context(() => {
+        const tl = gsap.timeline({ defaults: { ease: 'power2.out' } })
+        tl.from('.hl', { strokeDashoffset: 1, duration: 1.1, stagger: 0.04 })
+          .from('.route-line', { strokeDashoffset: 1, duration: 1.2 }, '-=0.5')
+          .from('.hs', { scale: 0, transformOrigin: '50% 50%', duration: 0.35, stagger: 0.18, ease: 'back.out(2)' }, '-=0.7')
+      }, ref)
+      kill = () => ctx.revert()
     })
-    return () => mm.revert()
-  }, { scope: ref })
+    return () => { cancelled = true; kill?.() }
+  }, [])
 
-  const pins = [
-    { x: 120, y: 150, c: '#35E0F2' }, { x: 250, y: 110, c: '#FF5CAD' }, { x: 300, y: 230, c: '#FFC247' },
-    { x: 170, y: 270, c: '#7CE8A6' }, { x: 330, y: 140, c: '#B9A8FF' },
-  ]
+  // Тросы висят на основном кабеле (квадратичная кривая от пилона к пилону) до настила
+  const hangers = Array.from({ length: 13 }, (_, i) => 262 + i * 13)
+  const cableY = (x: number) => { const t = (x - 250) / 180; return 104 + 184 * t * (1 - t) }
   return (
-    <svg ref={ref} viewBox="0 0 420 380" role="img" aria-label="Схема города с отмеченными местами">
-      <defs>
-        <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
-          <path d="M28 0H0V28" fill="none" stroke="#2b2566" strokeWidth="1" />
-        </pattern>
-      </defs>
-      <rect width="420" height="380" fill="url(#grid)" />
-      <path className="river" d="M-10 300 C 80 260, 120 330, 210 290 S 330 200, 430 230" stroke="#35E0F2" strokeOpacity=".35" strokeWidth="26" fill="none" strokeLinecap="round" strokeDasharray="900" />
-      {[[60, 60, 90, 50], [170, 40, 60, 40], [280, 50, 80, 50], [40, 150, 50, 70], [210, 170, 70, 40], [330, 300, 70, 50], [90, 330, 60, 30]].map(([x, y, w, h], i) => (
-        <rect key={i} x={x} y={y} width={w} height={h} rx="8" fill="#1E1A42" stroke="#3A3470" />
-      ))}
-      {pins.map((p, i) => (
-        <g key={i} transform={`translate(${p.x} ${p.y})`}>
-          <circle className="pulse" r="14" fill={p.c} opacity=".35" />
-          <g className="hp">
-            <path d="M0 0 C -12 -14, -12 -30, 0 -34 C 12 -30, 12 -14, 0 0 Z" fill={p.c} stroke="#fff" strokeWidth="2.5" />
-            <circle cy="-21" r="4.5" fill="#13102B" />
-          </g>
+    <svg ref={ref} viewBox="0 0 640 380" role="img" aria-label={label} className="hero-art">
+      {/* дальний берег */}
+      <path className="hl thin" pathLength={1} d="M0 176 H110 V160 H128 V150 H146 V164 H170 V176 H520 V158 H540 V146 H556 V160 H578 V176 H640" />
+      {/* река */}
+      <path className="river-fill" d="M0 214 C120 200 220 226 330 212 S540 198 640 214 V268 C540 252 430 278 320 266 S110 256 0 270 Z" />
+      <path className="hl wave" pathLength={1} d="M40 232 c14 -6 28 6 42 0 s28 -6 42 0" />
+      <path className="hl wave" pathLength={1} d="M420 244 c14 -6 28 6 42 0 s28 -6 42 0" />
+      <path className="hl wave" pathLength={1} d="M230 252 c14 -6 28 6 42 0" />
+      {/* подвесной мост */}
+      <path className="hl" pathLength={1} d="M150 196 H540" />
+      <path className="hl" pathLength={1} d="M250 196 V98 M430 196 V98 M242 108 H258 M422 108 H438" />
+      <path className="hl" pathLength={1} d="M150 178 Q210 150 250 104 Q340 196 430 104 Q470 150 540 178" />
+      {hangers.map((x) => <path key={x} className="hl thin" pathLength={1} d={`M${x} ${cableY(x).toFixed(1)} V196`} />)}
+      {/* маршрут вдоль реки */}
+      <path className="route-line" pathLength={1} d="M46 344 C150 300 190 352 284 318 S430 282 520 300 S600 330 612 304" />
+      {[[46, 344, '1'], [284, 318, '2'], [520, 300, '3']].map(([x, y, n]) => (
+        <g key={n} className="hs" transform={`translate(${x} ${y})`}>
+          <circle r="15" className="stop" />
+          <text textAnchor="middle" dy="5" className="stop-n">{n}</text>
         </g>
       ))}
     </svg>
@@ -52,68 +66,83 @@ function HeroArt() {
 }
 
 export default function Home() {
-  const { t, L } = useLang()
+  const { t, L, lang } = useLang()
   const { data } = useData()
-  const scope = useReveal<HTMLDivElement>()
+  const official = data.organizations.filter((o) => o.status === 'official' || o.status === 'verified').length
+  const osm = data.organizations.filter((o) => o.status === 'osm').length
 
-  const steps = [
-    { n: 1, c: 'var(--cyan)', title: t('how1t'), d: t('how1d') },
-    { n: 2, c: 'var(--pink)', title: t('how2t'), d: t('how2d') },
-    { n: 3, c: 'var(--amber)', title: t('how3t'), d: t('how3d') },
+  const flow = [
+    { n: 1, title: t('flow1t'), d: t('flow1d') },
+    { n: 2, title: t('flow2t'), d: t('flow2d') },
+    { n: 3, title: t('flow3t'), d: t('flow3d') },
   ]
 
   return (
-    <div className="wrap" ref={scope}>
-      <section className="hero">
-        <div>
-          <div className="kicker" data-reveal>{t('heroKicker')}</div>
-          <h1 className="h1" style={{ marginTop: 12 }} data-reveal dangerouslySetInnerHTML={{ __html: t('heroTitle') }} />
-          <p className="sub" data-reveal>{t('heroSub')}</p>
-          <div className="hero-ctas" data-reveal>
-            <Link className="btn" to="/test">{t('heroCta')}</Link>
+    <div className="home">
+      <section className="hero wrap">
+        <div className="hero-text">
+          <p className="kicker">{t('heroKicker')}</p>
+          <h1 className="h1" dangerouslySetInnerHTML={{ __html: t('heroTitle') }} />
+          <p className="sub">{t('heroSub')}</p>
+          <div className="hero-ctas">
+            <Link className="btn" to="/mentor">{t('heroCta')}</Link>
             <Link className="btn ghost" to="/map">{t('heroMap')}</Link>
           </div>
-          <div className="stats" data-reveal>
-            <div className="stat"><b>{data.organizations.length}</b><span>{t('statOrgs')}</span></div>
-            <div className="stat"><b>{data.paths.length}</b><span>{t('statPaths')}</span></div>
-            <div className="stat"><b>2</b><span>{t('statLangs')}</span></div>
-          </div>
+          <p className="fact">{t('heroFact', { n: data.organizations.length })}</p>
         </div>
-        <div className="hero-art"><HeroArt /></div>
+        <div className="hero-pic"><HeroArt label={lang === 'kk' ? 'Ертіс өзені үстіндегі аспалы көпір және оқушы маршруты' : 'Подвесной мост через Иртыш и маршрут школьника вдоль реки'} /></div>
       </section>
 
-      <section className="section">
-        <h2 className="h2" data-reveal>{t('howTitle')}</h2>
-        <div className="steps">
-          {steps.map((s) => (
-            <div className="step" key={s.n} data-reveal>
-              <div className="num" style={{ background: s.c }}>{s.n}</div>
-              <div><div className="h3">{s.title}</div><p className="note" style={{ marginTop: 6 }}>{s.d}</p></div>
-            </div>
+      <div className="orn" aria-hidden="true" />
+
+      <section className="section wrap">
+        <h2 className="h2">{t('askTitle')}</h2>
+        <p className="sub">{t('askSub')}</p>
+        <div className="ask-row">
+          {ASK.map((q) => (
+            <Link key={q.ru} className="ask" to={`/mentor?ask=${encodeURIComponent(L(q))}`}>{L(q)}</Link>
           ))}
         </div>
       </section>
 
-      <section className="section">
-        <h2 className="h2" data-reveal>{t('pathsTitle')}</h2>
-        <p className="sub" data-reveal>{t('pathsSub')}</p>
-        <div className="grid" style={{ marginTop: 18 }}>
-          {data.paths.map((p) => (
-            <Link key={p.id} to={`/paths/${p.id}`} className="card-link" data-reveal>
-              <div className="card" style={{ borderTop: `4px solid ${p.color}` }}>
-                <div className="dhead"><span className="dname">{L(p.name)}</span><ChevIcon /></div>
-                <p className="dtext">{L(p.summary)}</p>
-              </div>
-            </Link>
+      <section className="section wrap">
+        <h2 className="h2">{t('flowTitle')}</h2>
+        <ol className="flow">
+          {flow.map((s) => (
+            <li key={s.n}>
+              <span className="flow-n">{s.n}</span>
+              <h3 className="h3">{s.title}</h3>
+              <p className="note">{s.d}</p>
+            </li>
           ))}
-        </div>
+        </ol>
       </section>
 
-      <section className="section">
-        <div className="card" data-reveal>
+      <section className="section wrap">
+        <h2 className="h2">{t('pathsTitle')}</h2>
+        <p className="sub">{t('pathsSub')}</p>
+        <ul className="path-rows">
+          {data.paths.map((p) => {
+            const places = data.organizations.filter((o) => o.paths.includes(p.id)).length
+            return (
+              <li key={p.id}>
+                <Link to={`/paths/${p.id}`} className="path-row" style={{ ['--pc' as string]: `var(--p-${p.id})` }}>
+                  <span className="path-name">{L(p.name)}</span>
+                  <span className="path-sum">{L(p.summary)}</span>
+                  <span className="path-meta">{t('places')}: {places}</span>
+                  <ChevIcon />
+                </Link>
+              </li>
+            )
+          })}
+        </ul>
+      </section>
+
+      <section className="section wrap">
+        <div className="honest">
           <h2 className="h3">{t('honestTitle')}</h2>
-          <p className="note">{t('honestText')}</p>
-          <div className="row" style={{ marginTop: 14 }}>
+          <p>{t('honestText')} {t('honestStats', { o: official, m: osm })}</p>
+          <div className="row">
             <Link className="btn small ghost" to="/sources">{t('navSources')}</Link>
             <Link className="btn small ghost" to="/organizations">{t('navList')}</Link>
           </div>
