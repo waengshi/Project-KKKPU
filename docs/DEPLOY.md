@@ -34,7 +34,7 @@ GitHub (main) ──push──▶ Render Static Site ──CDN, HTTPS──▶ �
    - `VITE_SUPABASE_PUBLISHABLE_KEY` — publishable-ключ (`sb_publishable_…`);
    - `VITE_REPO_URL` — ссылка на репозиторий.
    Можно оставить первые две пустыми — сайт соберётся и будет работать на встроенной копии.
-3. **Apply** → дождаться статуса **Live** → адрес вида `https://youthera-semey.onrender.com`.
+3. **Deploy Blueprint** → дождаться статуса **Deployed** → сайт на https://youthera-semey.onrender.com.
 
 Изменили переменные окружения → нужна новая сборка: **Manual Deploy → Deploy latest commit**
 (переменные `VITE_*` вшиваются в момент сборки).

@@ -71,7 +71,7 @@ export default function Sources() {
       </div>
 
       <div className="label">{lang === 'kk' ? 'Статистика' : 'Статистика'}</div>
-      <table className="table" style={{ marginTop: 0 }}>
+      <div className="table-scroll"><table className="table" style={{ marginTop: 0 }}>
         <thead><tr><th>{lang === 'kk' ? 'Өңір' : 'Регион'}</th><th>{lang === 'kk' ? 'Көрсеткіш' : 'Показатель'}</th><th>{lang === 'kk' ? 'Мәні' : 'Значение'}</th><th>{t('sources')}</th></tr></thead>
         <tbody>
           {data.stats.map((s) => (
@@ -83,7 +83,7 @@ export default function Sources() {
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
 
       <p className="note" style={{ marginTop: 24 }}>
         {lang === 'kk' ? 'Нұсқа' : 'Версия'}: {__COMMIT__} · {lang === 'kk' ? 'жинақталды' : 'сборка'} {fmtDate(__BUILD_TIME__)} ·{' '}

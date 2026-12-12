@@ -164,6 +164,8 @@ h1, h2, h3 { margin: 0; }
 .table thead th { font-weight: 800; }
 .table tbody th { font-size: 12px; color: var(--muted); }
 .table tbody tr:last-child th, .table tbody tr:last-child td { border-bottom: 0; }
+.table-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.table-scroll .table { min-width: 520px; }
 .table small { display: block; color: var(--muted); font-weight: 600; font-size: 12px; margin-top: 2px; }
 .planstep { padding: 14px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--card); display: flex; gap: 12px; }
 .week { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
