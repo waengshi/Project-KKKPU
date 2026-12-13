@@ -31,8 +31,9 @@ const stopIcon = (n: number) => L.divIcon({ className: '', html: `<div class="st
 function Fit({ pts }: { pts: LL[] }) {
   const map = useMap()
   useEffect(() => {
-    if (pts.length > 1) map.fitBounds(L.latLngBounds(pts), { padding: [48, 48], maxZoom: 15 })
-    else if (pts.length === 1) map.setView(pts[0], 15)
+    if (pts.length > 1) map.fitBounds(L.latLngBounds(pts), { padding: [48, 48], maxZoom: 15, animate: false })
+    else if (pts.length === 1) map.setView(pts[0], 15, { animate: false })
+    return () => { map.stop() }
   }, [map, pts])
   return null
 }

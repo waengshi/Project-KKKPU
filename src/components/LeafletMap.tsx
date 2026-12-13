@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { MapContainer, Marker, TileLayer, Tooltip, useMap } from 'react-leaflet'
 import L from 'leaflet'
+import { canAnimate } from '../lib/device'
 import 'leaflet/dist/leaflet.css'
 import type { Category, Lang, Organization } from '../lib/types'
 
@@ -30,12 +31,16 @@ function Fly({ orgs, selected }: { orgs: Organization[]; selected?: Organization
   const map = useMap()
   useEffect(() => {
     if (selected) {
-      map.flyTo([selected.lat, selected.lng], Math.max(map.getZoom(), 15), { duration: 0.6 })
+      // Плавный перелёт только на нормальных устройствах; на слабых — сразу на место
+      if (canAnimate()) map.flyTo([selected.lat, selected.lng], Math.max(map.getZoom(), 15), { duration: 0.6 })
+      else map.setView([selected.lat, selected.lng], Math.max(map.getZoom(), 15), { animate: false })
     } else if (orgs.length > 1) {
-      map.fitBounds(L.latLngBounds(orgs.map((o) => [o.lat, o.lng] as [number, number])), { padding: [36, 36], maxZoom: 15 })
+      map.fitBounds(L.latLngBounds(orgs.map((o) => [o.lat, o.lng] as [number, number])), { padding: [36, 36], maxZoom: 15, animate: false })
     } else if (orgs.length === 1) {
-      map.setView([orgs[0].lat, orgs[0].lng], 15)
+      map.setView([orgs[0].lat, orgs[0].lng], 15, { animate: false })
     }
+    // Ушли со страницы посреди анимации — останавливаем её, чтобы Leaflet не обращался к удалённой карте
+    return () => { map.stop() }
   }, [map, orgs, selected])
   return null
 }
