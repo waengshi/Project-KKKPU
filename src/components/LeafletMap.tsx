@@ -26,6 +26,11 @@ function icon(color: string, selected: boolean) {
   })
 }
 
+/** Остановить анимацию карты, если карта ещё жива */
+function safeStop(map: L.Map) {
+  try { map.stop() } catch { /* карта уже удалена — останавливать нечего */ }
+}
+
 /** Подлетает к выбранной организации, а при смене фильтра показывает все точки */
 function Fly({ orgs, selected }: { orgs: Organization[]; selected?: Organization }) {
   const map = useMap()
@@ -39,8 +44,9 @@ function Fly({ orgs, selected }: { orgs: Organization[]; selected?: Organization
     } else if (orgs.length === 1) {
       map.setView([orgs[0].lat, orgs[0].lng], 15, { animate: false })
     }
-    // Ушли со страницы посреди анимации — останавливаем её, чтобы Leaflet не обращался к удалённой карте
-    return () => { map.stop() }
+    // Ушли со страницы посреди анимации — останавливаем её. К этому моменту карта может быть
+    // уже удалена: тогда stop() бросает ошибку, и она не должна ронять приложение (это давало белый экран)
+    return () => { safeStop(map) }
   }, [map, orgs, selected])
   return null
 }

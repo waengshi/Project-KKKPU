@@ -33,7 +33,8 @@ function Fit({ pts }: { pts: LL[] }) {
   useEffect(() => {
     if (pts.length > 1) map.fitBounds(L.latLngBounds(pts), { padding: [48, 48], maxZoom: 15, animate: false })
     else if (pts.length === 1) map.setView(pts[0], 15, { animate: false })
-    return () => { map.stop() }
+    // Карта при уходе со страницы может быть уже удалена: stop() тогда бросает ошибку — глушим её
+    return () => { try { map.stop() } catch { /* карта уже удалена */ } }
   }, [map, pts])
   return null
 }
