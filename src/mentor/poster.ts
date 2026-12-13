@@ -5,6 +5,7 @@
 import type { Dataset, Lang, Organization, PathId } from '../lib/types'
 import { RIVER_H, RIVER_W, riverPoints, stopPoints } from './river'
 import { UI, routeSteps } from './parts'
+import { IS_APP, shareFileNative } from '../lib/native'
 
 const C = { paper: '#F4EFE4', ink: '#1B2430', ink2: '#4B5664', river: '#1F6E9C', band: '#D3E4EE', ochre: '#B07A1F', line: '#D9D0BF' }
 const SERIF = 'Literata, Georgia, serif'
@@ -153,6 +154,7 @@ export async function renderPoster(o: { data: Dataset; path: PathId; stops: stri
 export async function sharePoster(o: { data: Dataset; path: PathId; stops: string[]; lang: Lang }) {
   const blob = await renderPoster(o)
   const file = new File([blob], `youthera-${o.path}.png`, { type: 'image/png' })
+  if (IS_APP) return shareFileNative(file, 'YouthEra · Семей')
   const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean }
   if (nav.share && nav.canShare?.({ files: [file] })) {
     try {

@@ -71,7 +71,7 @@ main { display: block; padding-bottom: 56px; outline: none; }
 }
 
 /* ---------- шапка ---------- */
-.site-header { position: sticky; top: 0; z-index: 1000; background: var(--paper); border-bottom: 1px solid var(--line); }
+.site-header { padding-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px)); position: sticky; top: 0; z-index: 1000; background: var(--paper); border-bottom: 1px solid var(--line); }
 .site-header .wrap { display: flex; align-items: center; gap: 12px; min-height: var(--head-h); }
 .brand { display: flex; align-items: center; gap: 8px; font: 600 18px/1 var(--serif); text-decoration: none; color: var(--ink); white-space: nowrap; min-height: 44px; }
 .brand svg { color: var(--river); }
@@ -88,11 +88,11 @@ main { display: block; padding-bottom: 56px; outline: none; }
 /* нижняя панель на телефоне */
 .tabbar { display: none; }
 @media (max-width: 760px) {
-  :root { --head-h: 56px; --tab-h: calc(62px + env(safe-area-inset-bottom)); }
+  :root { --head-h: 56px; --tab-h: calc(62px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); }
   .nav { display: none; }
   .lang { margin-left: auto; }
   .brand-city { display: none; }
-  .tabbar { display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; z-index: 1000; left: 0; right: 0; bottom: 0; height: var(--tab-h); background: var(--card); border-top: 1px solid var(--line); padding: 4px 4px env(safe-area-inset-bottom); }
+  .tabbar { display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; z-index: 1000; left: 0; right: 0; bottom: 0; height: var(--tab-h); background: var(--card); border-top: 1px solid var(--line); padding: 4px 4px var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)); }
   .tabbar a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: var(--ink-2); text-decoration: none; font-size: 12px; font-weight: 600; border-radius: 12px; }
   .tabbar a.active { color: var(--river); background: var(--river-soft); }
   main { padding-bottom: calc(var(--tab-h) + 32px); }

@@ -1,0 +1,41 @@
+name: APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          VITE_REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+      - run: npx cap add android
+      - name: Значок и заставка
+        run: |
+          cp -r android-res/res/. android/app/src/main/res/
+          find android/app/src/main/res -name splash.png -exec cp android-res/splash.png {} \;
+      - run: ./gradlew assembleDebug
+        working-directory: android
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk youthera-semey.apk
+      - run: gh release create "apk-${{ github.run_number }}" youthera-semey.apk --title "Android ${{ github.run_number }}" --notes "Приложение для Android" --latest
+        env:
+          GH_TOKEN: ${{ github.token }}

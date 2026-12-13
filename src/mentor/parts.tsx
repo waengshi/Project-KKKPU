@@ -6,6 +6,7 @@ import type { Dataset, Lang, Organization, PathId } from '../lib/types'
 import { StatusBadge } from '../components/Status'
 import { RIVER_D, RIVER_H, RIVER_W, stopPoints } from './river'
 import { statOf, stopAction, type Attach, type LinkItem } from './engine'
+import { IS_APP, SITE_ORIGIN, shareLink } from '../lib/native'
 
 // Тексты частей чата и страницы маршрута
 export const UI = {
@@ -114,9 +115,10 @@ export function RouteActions({ path, stops, compact = false, mapLink = true }: {
     }
   }
   const copy = async () => {
-    const url = location.origin + routeUrl(path, stops)
+    const url = SITE_ORIGIN + routeUrl(path, stops)
     try {
-      if (navigator.share && compact) await navigator.share({ url })
+      if (IS_APP && compact) await shareLink(url)
+      else if (navigator.share && compact) await navigator.share({ url })
       else { await navigator.clipboard.writeText(url); setState('copied') }
     } catch { /* отмена */ }
   }
