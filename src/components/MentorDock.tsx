@@ -1,8 +1,10 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
+import { lazyRetry } from '../lib/recover'
 import { useLocation } from 'react-router-dom'
 import { useLang } from '../i18n/LangContext'
+import { ErrorBoundary } from './ErrorBoundary'
 
-const Chat = lazy(() => import('../mentor/Chat').then((m) => ({ default: m.Chat })))
+const Chat = lazyRetry(() => import('../mentor/Chat').then((m) => ({ default: m.Chat })))
 
 /** Кнопка «Спросить BAGYT» на всех страницах (на компьютере). На телефоне BAGYT — во вкладке внизу. */
 export function MentorDock() {
@@ -10,8 +12,8 @@ export function MentorDock() {
   const { pathname } = useLocation()
   const { lang } = useLang()
   const ui = lang === 'kk'
-    ? { ask: 'BAGYT-тан сұрау', title: 'BAGYT', loading: 'BAGYT ашылуда…' }
-    : { ask: 'Спросить BAGYT', title: 'BAGYT', loading: 'Открываем BAGYT…' }
+    ? { ask: 'BAGYT-тан сұрау', title: 'BAGYT', loading: 'BAGYT ашылуда…', close: 'Жабу' }
+    : { ask: 'Спросить BAGYT', title: 'BAGYT', loading: 'Открываем BAGYT…', close: 'Закрыть' }
 
   useEffect(() => {
     if (!open) return
@@ -32,9 +34,12 @@ export function MentorDock() {
       )}
       {open && (
         <div className="dock" role="dialog" aria-label={ui.title}>
-          <Suspense fallback={<div className="dock-loading">{ui.loading}</div>}>
-            <Chat compact onLeave={() => setOpen(false)} autoFocus />
-          </Suspense>
+          {/* Если окно не открылось (нет сети), ломается только оно, а не весь сайт */}
+          <ErrorBoundary fallback={<div className="dock-loading"><button type="button" className="btn small" onClick={() => setOpen(false)}>{ui.close}</button></div>}>
+            <Suspense fallback={<div className="dock-loading">{ui.loading}</div>}>
+              <Chat compact onLeave={() => setOpen(false)} autoFocus />
+            </Suspense>
+          </ErrorBoundary>
         </div>
       )}
     </>

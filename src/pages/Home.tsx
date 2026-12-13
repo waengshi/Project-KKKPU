@@ -39,7 +39,7 @@ function HeroArt({ label }: { label: string }) {
           .from('.hs', { scale: 0, transformOrigin: '50% 50%', duration: 0.35, stagger: 0.18, ease: 'back.out(2)' }, '-=0.7')
       }, ref)
       kill = () => ctx.revert()
-    })
+    }).catch(() => { /* анимация не загрузилась — рисунок и так виден целиком */ })
     return () => { cancelled = true; kill?.() }
   }, [])
 

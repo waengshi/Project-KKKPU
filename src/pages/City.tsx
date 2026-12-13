@@ -1,4 +1,5 @@
-import { lazy, Suspense, useMemo, useState } from 'react'
+import { Suspense, useMemo, useState } from 'react'
+import { lazyRetry } from '../lib/recover'
 import { Link } from 'react-router-dom'
 import { fmtDate, useLang } from '../i18n/LangContext'
 import { useData } from '../lib/DataContext'
@@ -10,7 +11,7 @@ import { Directions } from '../components/Directions'
 import { StatusBadge } from '../components/Status'
 import { RouteSketch } from '../mentor/parts'
 
-const RouteMap = lazy(() => import('../components/RouteMap'))
+const RouteMap = lazyRetry(() => import('../components/RouteMap'))
 
 // Прогулка по центру: ворота крепости → музей Достоевского → площадь Абая → Центральный парк → парк Победы
 const WALK = ['yamyshev-gates', 'dostoevsky-museum', 'abai-square', 'central-park', 'victory-park']

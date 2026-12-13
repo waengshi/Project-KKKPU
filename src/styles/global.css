@@ -42,6 +42,7 @@ body {
   color: var(--ink);
   font: 400 16px/1.55 var(--body);
   -webkit-tap-highlight-color: transparent;
+  min-height: 100vh;
   min-height: 100dvh;
 }
 img, svg { display: block; max-width: 100%; }
@@ -282,10 +283,10 @@ h1, h2, h3 { margin: 0; }
 
 /* страница разговора: чат на весь экран */
 .app-chat main { padding-bottom: 0; }
-.mentor-page { max-width: 780px; margin: 0 auto; height: calc(100dvh - var(--head-h) - 1px); padding: 16px 20px; }
+.mentor-page { max-width: 780px; margin: 0 auto; height: calc(100vh - var(--head-h) - 1px); height: calc(100dvh - var(--head-h) - 1px); padding: 16px 20px; }
 @media (max-width: 760px) {
   .app-chat main { padding-bottom: 0; }
-  .mentor-page { height: calc(100dvh - var(--head-h) - var(--tab-h) - 1px); padding: 0; }
+  .mentor-page { height: calc(100vh - var(--head-h) - var(--tab-h) - 1px); height: calc(100dvh - var(--head-h) - var(--tab-h) - 1px); padding: 0; }
   .mentor-page .chat { border: 0; border-radius: 0; }
 }
 
@@ -293,7 +294,7 @@ h1, h2, h3 { margin: 0; }
 .dock-btn { position: fixed; right: 24px; bottom: 24px; z-index: 900; display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 20px 0 12px; border-radius: 26px; border: 0; background: var(--ink); color: var(--paper); font-weight: 600; font-size: 15px; box-shadow: 0 6px 18px rgba(27, 36, 48, .22); transition: transform .15s; }
 .dock-btn svg { color: #9cc3da; }
 .dock-btn:hover { transform: translateY(-2px); }
-.dock { position: fixed; right: 24px; bottom: 24px; z-index: 1100; width: 410px; height: min(660px, calc(100dvh - 104px)); border-radius: var(--radius); box-shadow: 0 12px 40px rgba(27, 36, 48, .25); }
+.dock { position: fixed; right: 24px; bottom: 24px; z-index: 1100; width: 410px; height: 600px; height: min(660px, calc(100dvh - 104px)); border-radius: var(--radius); box-shadow: 0 12px 40px rgba(27, 36, 48, .25); }
 .dock-loading { height: 100%; display: flex; align-items: center; justify-content: center; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink-2); }
 @media (max-width: 760px) {
   .dock-btn, .dock { display: none; }
@@ -440,10 +441,10 @@ ul.ticks li::before { content: ''; width: 8px; height: 8px; border-radius: 4px; 
 @media (max-width: 800px) { .more { grid-template-columns: 1fr; } }
 
 /* ---------- плавность (только transform и opacity — дёшево для слабых телефонов) ---------- */
-@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes rise { from { opacity: .2; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
-@keyframes msg-bot { from { opacity: 0; transform: translate(-6px, 6px); } to { opacity: 1; transform: none; } }
-@keyframes msg-me { from { opacity: 0; transform: translate(6px, 6px); } to { opacity: 1; transform: none; } }
+@keyframes msg-bot { from { opacity: .2; transform: translate(-6px, 6px); } to { opacity: 1; transform: none; } }
+@keyframes msg-me { from { opacity: .2; transform: translate(6px, 6px); } to { opacity: 1; transform: none; } }
 @keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: none; } }
 .hero-text > * { animation: rise .55s cubic-bezier(.2, .7, .2, 1) both; }
 .hero-text > .h1 { animation: none; } /* заголовок виден сразу: не задерживаем первый экран */
@@ -465,17 +466,14 @@ ul.ticks li::before { content: ''; width: 8px; height: 8px; border-radius: 4px; 
 .guide > li:nth-child(3) { animation-delay: .1s; }
 .guide > li:nth-child(4) { animation-delay: .15s; }
 .guide > li:nth-child(n+5) { animation-delay: .2s; }
-/* смена страниц: View Transitions там, где браузер умеет, иначе — короткое появление */
-::view-transition-old(root) { animation: fade .16s ease-in reverse both; }
-::view-transition-new(root) { animation: rise .26s cubic-bezier(.2, .7, .2, 1) both; }
-@supports not (view-transition-name: none) {
-  .page-in { animation: rise .26s cubic-bezier(.2, .7, .2, 1) both; }
-}
+/* смена страниц: короткое появление. Начинаем с полупрозрачности, а не с нуля:
+   даже если анимация не запустится, страница останется видна */
+@keyframes page { from { opacity: .55; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.page-in { animation: page .26s cubic-bezier(.2, .7, .2, 1); }
 
 /* ---------- лёгкий режим и меньше движения ---------- */
 .lite *, .lite *::before, .lite *::after { transition: none !important; animation: none !important; }
 .lite .dock, .lite .dock-btn { box-shadow: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
-  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }

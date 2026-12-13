@@ -1,4 +1,5 @@
-import { lazy, Suspense, useMemo, useState } from 'react'
+import { Suspense, useMemo, useState } from 'react'
+import { lazyRetry } from '../lib/recover'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useLang } from '../i18n/LangContext'
 import { useData } from '../lib/DataContext'
@@ -8,7 +9,7 @@ import type { Organization, PathId } from '../lib/types'
 import { ErrorBoundary } from '../components/ErrorBoundary'
 import { RouteActions, RouteSketch, StepList, StopList, useUI } from '../mentor/parts'
 
-const RouteMap = lazy(() => import('../components/RouteMap'))
+const RouteMap = lazyRetry(() => import('../components/RouteMap'))
 
 /** Маршрут по ссылке: /route?p=tech&s=id1,id2,id3 — им можно поделиться, данных о школьнике в адресе нет */
 export default function RoutePage() {

@@ -17,6 +17,9 @@ export default defineConfig({
   },
   build: {
     chunkSizeWarningLimit: 700,
+    // Код понимают и старые встроенные браузеры Android 7–9 (WebView/Chrome 74+): новый синтаксис
+    // вроде ??= и ?. переводится в старый. Без этого на таких телефонах был пустой экран.
+    target: ['es2019', 'chrome74', 'safari13', 'firefox68', 'edge79'],
   },
   test: {
     environment: 'node',

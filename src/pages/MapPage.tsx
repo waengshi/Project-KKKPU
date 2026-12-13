@@ -1,4 +1,5 @@
-import { lazy, Suspense, useMemo, useState } from 'react'
+import { Suspense, useMemo, useState } from 'react'
+import { lazyRetry } from '../lib/recover'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useLang } from '../i18n/LangContext'
 import { useData } from '../lib/DataContext'
@@ -10,7 +11,7 @@ import { OrgDetails } from '../components/OrgDetails'
 import { OrgFilters, useOrgFilter } from '../components/OrgFilters'
 
 // Leaflet грузится отдельным файлом, только когда нужна карта
-const LeafletMap = lazy(() => import('../components/LeafletMap'))
+const LeafletMap = lazyRetry(() => import('../components/LeafletMap'))
 
 export default function MapPage() {
   const { t, L, lang } = useLang()

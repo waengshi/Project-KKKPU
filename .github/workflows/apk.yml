@@ -33,6 +33,8 @@ jobs:
         run: |
           cp -r android-res/res/. android/app/src/main/res/
           find android/app/src/main/res -name splash.png -exec cp android-res/splash.png {} \;
+      - name: Восстановление после выгрузки WebView (вместо белого экрана)
+        run: cp android-res/java/MainActivity.java android/app/src/main/java/kz/youthera/semey/MainActivity.java
       - run: ./gradlew assembleDebug
         working-directory: android
       - run: cp android/app/build/outputs/apk/debug/app-debug.apk youthera-semey.apk

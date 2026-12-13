@@ -27,6 +27,9 @@ export const cache = {
       return null
     }
   },
+  remove(key: string) {
+    try { localStorage.removeItem(key) } catch { /* не критично */ }
+  },
   set<T>(key: string, value: T) {
     try {
       localStorage.setItem(key, JSON.stringify({ savedAt: new Date().toISOString(), value }))

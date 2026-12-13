@@ -1,10 +1,7 @@
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useEffect } from 'react'
 import { useLang } from '../i18n/LangContext'
-import { AUTO_LITE, LITE, canAnimate, setLite } from '../lib/device'
-
-// Плавная смена страниц (View Transitions) — только там, где устройство тянет анимацию
-const MOTION = canAnimate()
+import { AUTO_LITE, LITE, setLite } from '../lib/device'
 import { ChatIcon, CityIcon, HomeIcon, JobIcon, RouteIcon } from './Icons'
 import { ErrorBoundary } from './ErrorBoundary'
 import { MentorDock } from './MentorDock'
@@ -43,8 +40,8 @@ export function Layout() {
             <span>YouthEra<span className="brand-city"> · Семей</span></span>
           </NavLink>
           <nav className="nav" aria-label={t('menu')}>
-            {nav.map((n) => <NavLink key={n.to} to={n.to} viewTransition={MOTION}>{n.label}</NavLink>)}
-            <NavLink to="/sources" viewTransition={MOTION}>{t('navSources')}</NavLink>
+            {nav.map((n) => <NavLink key={n.to} to={n.to}>{n.label}</NavLink>)}
+            <NavLink to="/sources">{t('navSources')}</NavLink>
           </nav>
           <div className="lang" role="group" aria-label="Язык / Тіл">
             <button type="button" aria-pressed={lang === 'kk'} onClick={() => setLang('kk')}>Қаз</button>
@@ -78,7 +75,7 @@ export function Layout() {
 
       <nav className="tabbar" aria-label={t('menu')}>
         {tabs.map((n) => (
-          <NavLink key={n.to} to={n.to} end={n.end} viewTransition={MOTION}>{n.icon}<span>{n.label}</span></NavLink>
+          <NavLink key={n.to} to={n.to} end={n.end}>{n.icon}<span>{n.label}</span></NavLink>
         ))}
       </nav>
     </div>
