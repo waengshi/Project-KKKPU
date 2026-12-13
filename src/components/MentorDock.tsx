@@ -4,14 +4,14 @@ import { useLang } from '../i18n/LangContext'
 
 const Chat = lazy(() => import('../mentor/Chat').then((m) => ({ default: m.Chat })))
 
-/** Кнопка «Спросить Ертіса» на всех страницах (на компьютере). На телефоне Ертіс — во вкладке внизу. */
+/** Кнопка «Спросить BAGYT» на всех страницах (на компьютере). На телефоне BAGYT — во вкладке внизу. */
 export function MentorDock() {
   const [open, setOpen] = useState(false)
   const { pathname } = useLocation()
   const { lang } = useLang()
   const ui = lang === 'kk'
-    ? { ask: 'Ертістен сұрау', title: 'Ертіс', loading: 'Ертіс ашылуда…' }
-    : { ask: 'Спросить Ертіса', title: 'Ертіс', loading: 'Открываем Ертіса…' }
+    ? { ask: 'BAGYT-тан сұрау', title: 'BAGYT', loading: 'BAGYT ашылуда…' }
+    : { ask: 'Спросить BAGYT', title: 'BAGYT', loading: 'Открываем BAGYT…' }
 
   useEffect(() => {
     if (!open) return

@@ -13,6 +13,7 @@ const organizations = read('organizations.json')
 const paths = read('paths.json')
 const opportunities = read('opportunities.json')
 const stats = read('stats.json')
+const vacancies = read('vacancies.json')
 
 const q = (v) => {
   if (v === null || v === undefined || v === '') return 'null'
@@ -82,5 +83,13 @@ sql += '\n' + rows('opportunities',
 sql += '\n' + rows('regional_stats', ['id', 'region_ru', 'region_kk', 'indicator', 'value', 'unit', 'period_ru', 'period_kk', 'source_url', 'checked_at'],
   stats.map((s) => [q(s.id), q(s.region.ru), q(s.region.kk), q(s.indicator), q(s.value), q(s.unit), q(s.period.ru), q(s.period.kk), q(s.sourceUrl), q(s.checkedAt)]))
 
+sql += '\n' + rows('vacancies',
+  ['id', 'kind', 'in_semey', 'title_ru', 'title_kk', 'employer_ru', 'employer_kk', 'city_ru', 'city_kk', 'area_ru', 'area_kk',
+    'address_ru', 'address_kk', 'lat', 'lng', 'min_age', 'schedule_ru', 'schedule_kk', 'pay_ru', 'pay_kk', 'url', 'source_label',
+    'posted_at', 'checked_at', 'note_ru', 'note_kk', 'is_published'],
+  vacancies.map((v) => [q(v.id), q(v.kind), q(v.inSemey), q(v.title.ru), q(v.title.kk), q(v.employer.ru), q(v.employer.kk), q(v.city.ru), q(v.city.kk),
+    q(v.area.ru), q(v.area.kk), q(v.address?.ru), q(v.address?.kk), q(v.lat), q(v.lng), q(v.minAge), q(v.schedule.ru), q(v.schedule.kk),
+    q(v.pay.ru), q(v.pay.kk), q(v.url), q(v.sourceLabel), q(v.postedAt), q(v.checkedAt), q(v.note.ru), q(v.note.kk), 'true']))
+
 writeFileSync(join(root, 'supabase/seed.sql'), sql)
-console.log(`seed.sql: ${organizations.length} организаций, ${paths.length} маршрутов, ${opportunities.length} возможностей, ${stats.length} показателей`)
+console.log(`seed.sql: ${organizations.length} организаций, ${paths.length} маршрутов, ${opportunities.length} возможностей, ${stats.length} показателей, ${vacancies.length} вакансий`)

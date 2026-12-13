@@ -23,7 +23,7 @@ function RiverMark({ size = 36 }: { size?: number }) {
 interface ChatProps { compact?: boolean; onLeave?: () => void; autoFocus?: boolean; ask?: string }
 
 /**
- * Чат с Ертісом. Весь «мозг» (engine, knowledge, lexicon) грузится вместе с этим файлом,
+ * Чат с BAGYT. Весь «мозг» (engine, knowledge, lexicon) грузится вместе с этим файлом,
  * только когда чат открыт: главная страница остаётся лёгкой. Разговор хранится в sessionStorage.
  */
 export function Chat(props: ChatProps) {

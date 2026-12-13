@@ -1,11 +1,12 @@
 import { selectAll, supabaseConfigured } from './supabase'
 import { withTimeout } from './net'
 import type {
-  CareerPath, Category, Dataset, Opportunity, Organization, RegionalStat, SourceRef,
+  CareerPath, Category, Dataset, Opportunity, Organization, RegionalStat, SourceRef, Vacancy,
 } from './types'
+import { bundledDataset } from '../data'
 
 export const DATA_TIMEOUT_MS = 7000
-export const CACHE_KEY = 'youthera:dataset:v1'
+export const CACHE_KEY = 'youthera:dataset:v2'
 
 /* Строки таблиц Supabase (snake_case) → типы приложения */
 type Row = Record<string, unknown>
@@ -96,6 +97,24 @@ export function mapStat(r: Row): RegionalStat {
   }
 }
 
+const tx = (r: Row, k: string) => ({ ru: s(r[`${k}_ru`]), kk: s(r[`${k}_kk`]) })
+export function mapVacancy(r: Row): Vacancy {
+  return {
+    id: s(r.id),
+    kind: s(r.kind) as Vacancy['kind'],
+    inSemey: Boolean(r.in_semey),
+    title: tx(r, 'title'), employer: tx(r, 'employer'), city: tx(r, 'city'), area: tx(r, 'area'),
+    address: r.address_ru ? tx(r, 'address') : null,
+    lat: n(r.lat), lng: n(r.lng),
+    minAge: Number(r.min_age),
+    schedule: tx(r, 'schedule'), pay: tx(r, 'pay'),
+    url: s(r.url), sourceLabel: s(r.source_label),
+    postedAt: (r.posted_at as string) || null,
+    checkedAt: s(r.checked_at),
+    note: tx(r, 'note'),
+  }
+}
+
 /**
  * Загружает опубликованные данные из Supabase. RLS отдаёт анонимному посетителю
  * только строки с is_published = true. Любая ошибка или тайм-аут → исключение,
@@ -105,9 +124,11 @@ export async function fetchLiveDataset(): Promise<{ data: Dataset; updatedAt: st
   if (!supabaseConfigured) throw new Error('not_configured')
   return withTimeout(async (signal) => {
     const q = (table: string) => selectAll<Row>(table, signal)
-    const [cats, orgRows, paths, skills, missions, opps, stats] = await Promise.all([
+    const [cats, orgRows, paths, skills, missions, opps, stats, vacs] = await Promise.all([
       q('categories'), q('organizations'), q('career_paths'), q('skills'),
       q('career_missions'), q('opportunities'), q('regional_stats'),
+      // вакансии — необязательная таблица: если её нет или она пуста, берём встроенную копию
+      q('vacancies').catch(() => [] as Row[]),
     ])
     if (orgRows.length === 0) throw new Error('empty')
     const data: Dataset = {
@@ -118,6 +139,7 @@ export async function fetchLiveDataset(): Promise<{ data: Dataset; updatedAt: st
         .map((p) => mapPath(p, skills, missions)),
       opportunities: opps.map(mapOpportunity),
       stats: stats.map(mapStat),
+      vacancies: vacs.length ? vacs.map(mapVacancy) : bundledDataset.vacancies,
     }
     const updatedAt = orgRows
       .map((r) => s(r.updated_at))

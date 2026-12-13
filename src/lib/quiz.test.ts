@@ -65,4 +65,14 @@ describe('bundled dataset integrity', () => {
       if (op.status !== 'demo') expect(op.sources.length).toBeGreaterThan(0)
     }
   })
+  it('vacancies: dated, sourced, honest about the city and age', () => {
+    expect(d.vacancies.length).toBeGreaterThan(0)
+    for (const v of d.vacancies) {
+      expect(v.url).toMatch(/^https:\/\//)
+      expect(v.checkedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+      expect(v.minAge).toBeGreaterThanOrEqual(14)
+      expect(v.title.ru && v.title.kk && v.note.ru && v.note.kk).toBeTruthy()
+      if (!v.inSemey) expect(v.city.ru).toContain('не Семей')
+    }
+  })
 })

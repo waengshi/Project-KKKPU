@@ -11,7 +11,14 @@ const ASK = [
   { ru: 'Что такое ЕНТ и как поступить?', kk: 'ҰБТ деген не және қалай түсуге болады?' },
   { ru: 'Где Дворец молодёжи?', kk: 'Жастар сарайы қайда?' },
   { ru: 'Хочу работать с детьми', kk: 'Балалармен жұмыс істегім келеді' },
+  { ru: 'Где подработать подростку?', kk: 'Жасөспірім қайда қосымша жұмыс таба алады?' },
+  { ru: 'Куда сходить погулять в выходные?', kk: 'Демалыста қайда серуендеуге болады?' },
 ]
+
+/** Установочный файл Android-приложения: GitHub Actions (apk.yml) собирает его при каждом обновлении, ссылка ведёт на последнюю сборку */
+export const APK_URL = 'https://github.com/waengshi/youthera-semey/releases/latest/download/youthera-semey.apk'
+/** Открыто ли внутри Android-приложения (Capacitor добавляет этот объект сам) */
+const inApp = () => Boolean((window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.())
 
 /**
  * Рисунок Семея одной линией: подвесной мост через Иртыш и маршрут школьника вдоль реки.
@@ -102,6 +109,29 @@ export default function Home() {
           {ASK.map((q) => (
             <Link key={q.ru} className="ask" to={`/mentor?ask=${encodeURIComponent(L(q))}`}>{L(q)}</Link>
           ))}
+        </div>
+      </section>
+
+      <section className="section wrap">
+        <h2 className="h2">{L({ ru: 'Ещё в YouthEra', kk: 'YouthEra-да тағы не бар' })}</h2>
+        <div className="more">
+          <Link className="more-card" to="/jobs">
+            <strong>{L({ ru: 'Работа для подростков', kk: 'Жасөспірімдерге жұмыс' })}</strong>
+            <span>{L({ ru: 'Что разрешает закон с 14 и 16 лет, проверенные вакансии, шаблон отклика и как добраться до работодателя.', kk: '14 және 16 жастан заң неге рұқсат етеді, тексерілген бос орындар, өтінім үлгісі және жұмыс берушіге қалай жету.' })}</span>
+            <span className="more-go">{L({ ru: 'Открыть →', kk: 'Ашу →' })}</span>
+          </Link>
+          <Link className="more-card" to="/city">
+            <strong>{L({ ru: 'Город: парки и места', kk: 'Қала: саябақтар мен орындар' })}</strong>
+            <span>{L({ ru: 'Парки, подвесной мост, «Сильнее смерти», музеи и готовая прогулка по центру с маршрутом в 2GIS.', kk: 'Саябақтар, аспалы көпір, «Өлімнен де күшті», мұражайлар және 2GIS маршруты бар орталық бойынша дайын серуен.' })}</span>
+            <span className="more-go">{L({ ru: 'Открыть →', kk: 'Ашу →' })}</span>
+          </Link>
+          {!inApp() && (
+            <a className="more-card" href={APK_URL} rel="noopener">
+              <strong>{L({ ru: 'Приложение для Android', kk: 'Android қосымшасы' })}</strong>
+              <span>{L({ ru: 'Тот же YouthEra без браузера: открывается мгновенно и работает без интернета (кроме карты и вакансий). Файл APK, около 5 МБ.', kk: 'Браузерсіз сол YouthEra: лезде ашылады және интернетсіз жұмыс істейді (карта мен бос орындардан басқа). APK файлы, шамамен 5 МБ.' })}</span>
+              <span className="more-go">{L({ ru: 'Скачать APK ↓', kk: 'APK жүктеу ↓' })}</span>
+            </a>
+          )}
         </div>
       </section>
 

@@ -14,6 +14,8 @@ const Organization = lazy(() => import('./pages/Organization'))
 const Paths = lazy(() => import('./pages/Paths'))
 const PathDetail = lazy(() => import('./pages/PathDetail'))
 const Sources = lazy(() => import('./pages/Sources'))
+const City = lazy(() => import('./pages/City'))
+const Jobs = lazy(() => import('./pages/Jobs'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 
 const page = (el: React.ReactNode) => <Suspense fallback={<div className="wrap page-pad"><div className="skeleton" /></div>}>{el}</Suspense>
@@ -35,6 +37,8 @@ export default function App() {
                 <Route path="paths" element={page(<Paths />)} />
                 <Route path="paths/:id" element={page(<PathDetail />)} />
                 <Route path="sources" element={page(<Sources />)} />
+                <Route path="city" element={page(<City />)} />
+                <Route path="jobs" element={page(<Jobs />)} />
                 <Route path="*" element={page(<NotFound />)} />
               </Route>
             </Routes>

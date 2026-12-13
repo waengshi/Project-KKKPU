@@ -34,3 +34,9 @@ export const ExtIcon = ({ size = 14 }: P) => (
 export const ChatIcon = ({ size }: P) => (
   <svg {...base(size)} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 5h16v11H9l-5 4z" /><path d="M8 10c1.3-1 2.7 1 4 0s2.7-1 4 0" /></svg>
 )
+export const CityIcon = ({ size }: P) => (
+  <svg {...base(size)} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 21h18M5 21V10l5-3v14M10 21V4l9 4v13" /><path d="M14 11h2M14 15h2" /></svg>
+)
+export const JobIcon = ({ size }: P) => (
+  <svg {...base(size)} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18" /></svg>
+)

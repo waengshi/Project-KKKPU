@@ -16,8 +16,14 @@ function bez([a, b, c, d]: Seg, t: number): Pt {
   return [k(0), k(1)]
 }
 
-/** Точки остановок вдоль реки для 1–3 мест */
+/** Точки остановок вдоль реки: 1–3 места (маршрут профессии) или больше (прогулка по городу) */
 export function stopPoints(n: number): Pt[] {
+  if (n > 3) {
+    return Array.from({ length: n }, (_, i) => {
+      const p = 0.1 + (1.8 * i) / (n - 1) // от 0.1 до 1.9 по двум отрезкам реки
+      return bez(SEGS[p < 1 ? 0 : 1], p < 1 ? p : p - 1)
+    })
+  }
   const at: [number, number][] = n >= 3 ? [[0, 0.1], [0, 1], [1, 0.92]] : n === 2 ? [[0, 0.14], [1, 0.9]] : [[0, 1]]
   return at.slice(0, Math.max(0, n)).map(([i, t]) => bez(SEGS[i], t))
 }

@@ -5,6 +5,7 @@ import organizations from './organizations.json'
 import paths from './paths.json'
 import opportunities from './opportunities.json'
 import stats from './stats.json'
+import vacancies from './vacancies.json'
 import type { Dataset } from '../lib/types'
 
 /** Дата последней сверки встроенной копии с источниками */
@@ -16,4 +17,5 @@ export const bundledDataset: Dataset = {
   paths,
   opportunities,
   stats,
+  vacancies,
 } as Dataset

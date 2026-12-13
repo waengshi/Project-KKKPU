@@ -4,6 +4,7 @@ import { useData } from '../lib/DataContext'
 import type { Organization } from '../lib/types'
 import { StatusBadge } from './Status'
 import { ExtIcon } from './Icons'
+import { Directions } from './Directions'
 
 const tel = (p: string) => 'tel:' + p.replace(/[^\d+]/g, '')
 
@@ -15,6 +16,7 @@ export function OrgDetails({ org, headingLevel = 2 }: { org: Organization; headi
   const paths = data.paths.filter((p) => org.paths.includes(p.id))
   const Heading = headingLevel === 1 ? 'h1' : 'h2'
   const hasContacts = Boolean(org.website || org.phone || org.email)
+  const isPlace = org.category === 'park' || org.category === 'sight'
 
   return (
     <div>
@@ -31,8 +33,10 @@ export function OrgDetails({ org, headingLevel = 2 }: { org: Organization; headi
         <dt>{t('checked')}</dt><dd>{fmtDate(org.checkedAt)}</dd>
       </dl>
 
-      <div className="label" style={{ marginTop: 18 }}>{t('officialContacts')}</div>
-      {hasContacts ? (
+      <Directions points={[{ lat: org.lat, lng: org.lng }]} />
+
+      {!isPlace && <div className="label" style={{ marginTop: 18 }}>{t('officialContacts')}</div>}
+      {isPlace ? null : hasContacts ? (
         <dl className="kv" style={{ marginTop: 0 }}>
           {org.website && (<><dt>{t('website')}</dt><dd><a href={org.website} target="_blank" rel="noopener noreferrer">{org.website.replace(/^https?:\/\//, '').replace(/\/$/, '')} <ExtIcon /></a></dd></>)}
           {org.phone && (<><dt>{t('phone')}</dt><dd><a href={tel(org.phone)}>{org.phone}</a></dd></>)}

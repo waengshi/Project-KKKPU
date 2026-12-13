@@ -2,7 +2,7 @@ export type Lang = 'ru' | 'kk'
 export type Text = { ru: string; kk: string }
 
 export type PathId = 'tech' | 'food' | 'craft' | 'care' | 'biz'
-export type CategoryId = 'university' | 'college' | 'youth' | 'culture' | 'city'
+export type CategoryId = 'university' | 'college' | 'youth' | 'culture' | 'city' | 'park' | 'sight'
 
 /**
  * Статус достоверности записи.
@@ -94,12 +94,38 @@ export interface RegionalStat {
   checkedAt: string
 }
 
+/** Вид подработки: по нему строится пошаговая инструкция во вкладке «Работа» */
+export type JobKind = 'promo' | 'food' | 'kids' | 'volunteer' | 'other'
+
+/** Вакансия, которую команда проверила вручную (дата проверки обязательна: вакансии быстро закрываются) */
+export interface Vacancy {
+  id: string
+  kind: JobKind
+  inSemey: boolean
+  title: Text
+  employer: Text
+  city: Text
+  area: Text
+  address: Text | null
+  lat: number | null
+  lng: number | null
+  minAge: number
+  schedule: Text
+  pay: Text
+  url: string
+  sourceLabel: string
+  postedAt: string | null
+  checkedAt: string
+  note: Text
+}
+
 export interface Dataset {
   categories: Category[]
   organizations: Organization[]
   paths: CareerPath[]
   opportunities: Opportunity[]
   stats: RegionalStat[]
+  vacancies: Vacancy[]
 }
 
 /** Откуда пришли данные, которые сейчас на экране */

@@ -113,6 +113,42 @@ describe('база знаний', () => {
   })
 })
 
+describe('город и работа', () => {
+  const st = initialState()
+  const a = (t: string) => answer(t, data, st)
+  it('парки и прогулки ведут в раздел «Город»', () => {
+    const r = a('куда сходить погулять в выходные?')
+    expect(r.attach?.[0]).toMatchObject({ k: 'orgs' })
+    expect(JSON.stringify(r.chips)).toContain('/city')
+    expect(a('Демалыста қайда серуендеуге болады?').known).toBe(true)
+  })
+  it('находит места по названию', () => {
+    expect(a('где подвесной мост').attach?.[0]).toEqual({ k: 'orgs', ids: ['suspension-bridge'] })
+    expect(a('расскажи про монумент Сильнее смерти').attach?.[0]).toEqual({ k: 'orgs', ids: ['stronger-than-death'] })
+  })
+  it('работа для подростков: закон и вкладка «Работа»', () => {
+    const r = a('где подработать подростку?')
+    expect(r.text.ru).toContain('с 16 лет')
+    expect(r.text.ru).toContain('24 часов')
+    expect(JSON.stringify(r.chips)).toContain('/jobs')
+    expect(JSON.stringify(r.attach)).toContain('region_id=10')
+  })
+  it('маршрут профессии не уводит в парки и достопримечательности', () => {
+    for (const p of ['tech', 'food', 'craft', 'care', 'biz'] as const) {
+      const ids = buildRoute(data, p, 15)
+      for (const id of ids) {
+        const o = data.organizations.find((x) => x.id === id)!
+        expect(['park', 'sight']).not.toContain(o.category)
+      }
+    }
+  })
+  it('представляется как BAGYT и честно говорит, что это не нейросеть', () => {
+    const r = a('ты кто?')
+    expect(r.text.ru).toContain('BAGYT')
+    expect(r.text.ru).toContain('не нейросеть')
+  })
+})
+
 describe('маршрут', () => {
   it('для каждого направления и класса — места этого направления, по возрасту, без повторов', () => {
     for (const p of PATH_ORDER) {

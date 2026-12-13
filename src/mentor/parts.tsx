@@ -5,32 +5,33 @@ import { useData } from '../lib/DataContext'
 import type { Dataset, Lang, Organization, PathId } from '../lib/types'
 import { StatusBadge } from '../components/Status'
 import { RIVER_D, RIVER_H, RIVER_W, stopPoints } from './river'
+import { routeLinks } from '../lib/directions'
 import { statOf, stopAction, type Attach, type LinkItem } from './engine'
 import { IS_APP, SITE_ORIGIN, shareLink } from '../lib/native'
 
 // Тексты частей чата и страницы маршрута
 export const UI = {
   ru: {
-    title: 'Ертіс', sub: 'бесплатный помощник по выбору профессии',
-    placeholder: 'Напиши ответ или вопрос…', send: 'Отправить', restart: 'Начать заново', typing: 'Ертіс пишет…',
+    title: 'BAGYT', sub: 'бесплатный помощник: профессия, работа, город',
+    placeholder: 'Напиши ответ или вопрос…', send: 'Отправить', restart: 'Начать заново', typing: 'BAGYT пишет…',
     routeTitle: 'Маршрут на 30 дней', places: 'Места в Семее', steps: 'Шаги', w1: 'Неделя 1', w2: 'Неделя 2', w34: 'Недели 3–4',
     poster: 'Постер для сторис', posterBusy: 'Готовим постер…', posterErr: 'Не получилось сделать постер. Попробуй ещё раз.',
     onMap: 'Открыть на карте', copy: 'Скопировать ссылку', copied: 'Ссылка скопирована', fewPlaces: 'Для этого направления в проверенных данных пока мало мест. Команда добавит новые после проверки.',
     more: 'Подробнее о направлении', mapLink: 'на карте', wage: 'Средняя зарплата', unemp: 'Безработица',
     statNote: 'Средние по региону, Бюро национальной статистики.', abai: 'Область Абай', astana: 'Астана', almaty: 'Алматы',
     pilotSending: 'Отправляем…', pilotSent: 'Отправлено анонимно', pilotError: 'Не отправилось.', pilotRetry: 'Повторить',
-    pilotOff: 'База не подключена: ответ остался на устройстве.', you: 'Ты', close: 'Закрыть', ask: 'Спросить Ертіса',
+    pilotOff: 'База не подключена: ответ остался на устройстве.', you: 'Ты', close: 'Закрыть', ask: 'Спросить BAGYT', go: 'как добраться (2GIS)',
   },
   kk: {
-    title: 'Ертіс', sub: 'мамандық таңдауға тегін көмекші',
-    placeholder: 'Жауабыңды немесе сұрағыңды жаз…', send: 'Жіберу', restart: 'Қайта бастау', typing: 'Ертіс жазып жатыр…',
+    title: 'BAGYT', sub: 'тегін көмекші: мамандық, жұмыс, қала',
+    placeholder: 'Жауабыңды немесе сұрағыңды жаз…', send: 'Жіберу', restart: 'Қайта бастау', typing: 'BAGYT жазып жатыр…',
     routeTitle: '30 күндік маршрут', places: 'Семейдегі орындар', steps: 'Қадамдар', w1: '1-апта', w2: '2-апта', w34: '3–4-апта',
     poster: 'Сторис үшін постер', posterBusy: 'Постер дайындалуда…', posterErr: 'Постер жасалмады. Қайта байқап көр.',
     onMap: 'Картадан ашу', copy: 'Сілтемені көшіру', copied: 'Сілтеме көшірілді', fewPlaces: 'Бұл бағыт үшін тексерілген деректерде орын әзірге аз. Команда тексергеннен кейін жаңаларын қосады.',
     more: 'Бағыт туралы толығырақ', mapLink: 'картада', wage: 'Орташа жалақы', unemp: 'Жұмыссыздық',
     statNote: 'Өңір бойынша орташа, Ұлттық статистика бюросы.', abai: 'Абай облысы', astana: 'Астана', almaty: 'Алматы',
     pilotSending: 'Жіберілуде…', pilotSent: 'Жасырын жіберілді', pilotError: 'Жіберілмеді.', pilotRetry: 'Қайталау',
-    pilotOff: 'База қосылмаған: жауап құрылғыда қалды.', you: 'Сен', close: 'Жабу', ask: 'Ертістен сұрау',
+    pilotOff: 'База қосылмаған: жауап құрылғыда қалды.', you: 'Сен', close: 'Жабу', ask: 'BAGYT-тан сұрау', go: 'қалай жетуге болады (2GIS)',
   },
 } as const
 export const useUI = () => UI[useLang().lang]
@@ -73,7 +74,7 @@ export function StopList({ orgs }: { orgs: Organization[] }) {
           <div>
             <Link className="stop-name" to={`/organizations/${o.id}`}>{L(o.name)}</Link>
             <p className="stop-act">{L(stopAction(o))}</p>
-            <p className="stop-meta">{L(o.address)} · <Link to={`/map?org=${o.id}`}>{ui.mapLink}</Link></p>
+            <p className="stop-meta">{L(o.address)} · <Link to={`/map?org=${o.id}`}>{ui.mapLink}</Link> · <a href={routeLinks([{ lat: o.lat, lng: o.lng }])[0].url} target="_blank" rel="noopener noreferrer">{ui.go}</a></p>
           </div>
         </li>
       ))}

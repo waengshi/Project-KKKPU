@@ -92,8 +92,11 @@ main { display: block; padding-bottom: 56px; outline: none; }
   .nav { display: none; }
   .lang { margin-left: auto; }
   .brand-city { display: none; }
-  .tabbar { display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; z-index: 1000; left: 0; right: 0; bottom: 0; height: var(--tab-h); background: var(--card); border-top: 1px solid var(--line); padding: 4px 4px var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)); }
-  .tabbar a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: var(--ink-2); text-decoration: none; font-size: 12px; font-weight: 600; border-radius: 12px; }
+  .tabbar { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; z-index: 1000; left: 0; right: 0; bottom: 0; height: var(--tab-h); background: var(--card); border-top: 1px solid var(--line); padding: 4px 4px var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)); }
+  .tabbar a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: var(--ink-2); text-decoration: none; font-size: 11.5px; font-weight: 600; border-radius: 12px; min-width: 0; transition: background-color .2s, color .2s; }
+  .tabbar a span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tabbar a svg { transition: transform .2s; }
+  .tabbar a.active svg { transform: translateY(-1px) scale(1.06); }
   .tabbar a.active { color: var(--river); background: var(--river-soft); }
   main { padding-bottom: calc(var(--tab-h) + 32px); }
   .site-footer { padding-bottom: calc(var(--tab-h) + 16px) !important; }
@@ -383,9 +386,96 @@ ul.ticks li::before { content: ''; width: 8px; height: 8px; border-radius: 4px; 
 .skeleton { border-radius: 12px; background: var(--paper-2); min-height: 72px; animation: pulse 1.6s ease-in-out infinite; }
 @keyframes pulse { 50% { opacity: .55; } }
 
+/* ---------- как добраться ---------- */
+.go { margin-top: 14px; }
+.go-title { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+.go-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.go-btn { min-height: 44px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); font-weight: 600; font-size: 14px; text-decoration: none; transition: border-color .15s, background-color .15s, transform .1s; }
+.go-btn:hover { border-color: var(--river); color: var(--river); text-decoration: none; }
+.go-btn:active { transform: translateY(1px); }
+.go-note { margin: 6px 0 0; font-size: 13px; color: var(--ink-2); }
+
+/* ---------- город ---------- */
+.place .h3 a { color: var(--ink); text-decoration: none; }
+.place .h3 a:hover { color: var(--river); text-decoration: underline; }
+.place { transition: border-color .15s, transform .2s; }
+.place:hover { border-color: var(--ink-2); }
+
+/* ---------- работа ---------- */
+.law { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 14px; }
+.law-item { padding: 14px 16px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; }
+.law-item strong { font: 600 19px/1.2 var(--serif); }
+.law-item span { font-size: 15px; color: var(--ink-2); }
+.kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin-top: 14px; }
+.kind { text-align: left; padding: 16px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--card); display: flex; flex-direction: column; gap: 6px; color: var(--ink); transition: border-color .15s, background-color .15s, transform .15s; }
+.kind:hover { border-color: var(--ink-2); transform: translateY(-2px); }
+.kind[aria-checked='true'] { border: 2px solid var(--river); background: #eef5f9; padding: 15.5px; }
+.kind strong { font: 600 18px/1.25 var(--serif); }
+.kind-age { font-size: 13px; font-weight: 600; color: var(--ochre-text); }
+.kind > span:last-child { font-size: 14px; color: var(--ink-2); }
+.guide { list-style: none; margin: 14px 0 0; padding: 0; counter-reset: g; display: flex; flex-direction: column; gap: 0; }
+.guide > li { counter-increment: g; position: relative; padding: 4px 0 22px 52px; display: flex; flex-direction: column; gap: 6px; }
+.guide > li::before { content: counter(g); position: absolute; left: 0; top: 0; width: 36px; height: 36px; border-radius: 50%; background: var(--ink); color: var(--paper); font: 600 16px var(--serif); display: flex; align-items: center; justify-content: center; }
+.guide > li::after { content: ''; position: absolute; left: 17px; top: 40px; bottom: 4px; border-left: 2px dashed var(--line); }
+.guide > li:last-child::after { display: none; }
+.guide > li > strong { font-size: 17px; }
+.guide > li > span { color: var(--ink-2); }
+.guide .btn, .guide .search { align-self: flex-start; }
+.guide .search { max-width: 420px; }
+.links-inline { display: flex; flex-direction: column; gap: 6px; }
+.links-inline a { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; font-weight: 600; }
+.tpl { width: 100%; max-width: 640px; padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--paper); color: var(--ink); font: 400 15px/1.5 var(--body); resize: vertical; }
+.vac .kv { grid-template-columns: max-content 1fr; }
+.vac .kv dd { font-weight: 400; }
+@media (max-width: 900px) { .law { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 480px) { .law { grid-template-columns: 1fr; } .guide > li { padding-left: 46px; } }
+
+/* ---------- главная: разделы и приложение ---------- */
+.more { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 18px; }
+.more-card { display: flex; flex-direction: column; gap: 6px; padding: 18px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--card); color: var(--ink); text-decoration: none; transition: border-color .15s, transform .2s; }
+.more-card:hover { border-color: var(--ink-2); transform: translateY(-2px); color: var(--ink); text-decoration: none; }
+.more-card strong { font: 600 20px/1.2 var(--serif); }
+.more-card span { color: var(--ink-2); font-size: 15px; }
+.more-card .more-go { margin-top: auto; padding-top: 8px; color: var(--river); font-weight: 600; font-size: 15px; }
+@media (max-width: 800px) { .more { grid-template-columns: 1fr; } }
+
+/* ---------- плавность (только transform и opacity — дёшево для слабых телефонов) ---------- */
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes msg-bot { from { opacity: 0; transform: translate(-6px, 6px); } to { opacity: 1; transform: none; } }
+@keyframes msg-me { from { opacity: 0; transform: translate(6px, 6px); } to { opacity: 1; transform: none; } }
+@keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: none; } }
+.hero-text > * { animation: rise .55s cubic-bezier(.2, .7, .2, 1) both; }
+.hero-text > .h1 { animation: none; } /* заголовок виден сразу: не задерживаем первый экран */
+.hero-text > :nth-child(2) { animation-delay: .06s; }
+.hero-text > :nth-child(3) { animation-delay: .12s; }
+.hero-text > :nth-child(4) { animation-delay: .18s; }
+.hero-text > :nth-child(5) { animation-delay: .24s; }
+.msg.bot { animation: msg-bot .28s cubic-bezier(.2, .7, .2, 1) both; }
+.msg.me { animation: msg-me .22s cubic-bezier(.2, .7, .2, 1) both; }
+.chips-row .chip { animation: rise .3s cubic-bezier(.2, .7, .2, 1) both; }
+.chips-row .chip:nth-child(2) { animation-delay: .04s; }
+.chips-row .chip:nth-child(3) { animation-delay: .08s; }
+.chips-row .chip:nth-child(4) { animation-delay: .12s; }
+.chips-row .chip:nth-child(n+5) { animation-delay: .16s; }
+.dock { animation: pop .22s cubic-bezier(.2, .7, .2, 1) both; transform-origin: bottom right; }
+.guide-wrap { scroll-margin-top: calc(var(--head-h) + 12px); }
+.guide-wrap > .guide > li { animation: rise .35s cubic-bezier(.2, .7, .2, 1) both; }
+.guide > li:nth-child(2) { animation-delay: .05s; }
+.guide > li:nth-child(3) { animation-delay: .1s; }
+.guide > li:nth-child(4) { animation-delay: .15s; }
+.guide > li:nth-child(n+5) { animation-delay: .2s; }
+/* смена страниц: View Transitions там, где браузер умеет, иначе — короткое появление */
+::view-transition-old(root) { animation: fade .16s ease-in reverse both; }
+::view-transition-new(root) { animation: rise .26s cubic-bezier(.2, .7, .2, 1) both; }
+@supports not (view-transition-name: none) {
+  .page-in { animation: rise .26s cubic-bezier(.2, .7, .2, 1) both; }
+}
+
 /* ---------- лёгкий режим и меньше движения ---------- */
 .lite *, .lite *::before, .lite *::after { transition: none !important; animation: none !important; }
 .lite .dock, .lite .dock-btn { box-shadow: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }

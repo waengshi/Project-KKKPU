@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Chat } from '../mentor/Chat'
 
-/** Полноэкранный разговор с Ертісом. /mentor?ask=… сразу задаёт вопрос (ссылки с главной). */
+/** Полноэкранный разговор с BAGYT. /mentor?ask=… сразу задаёт вопрос (ссылки с главной). */
 export default function Mentor() {
   const [params, setParams] = useSearchParams()
   // Вопрос из адреса берём один раз и убираем из адреса, чтобы обновление страницы не задавало его снова

@@ -17,7 +17,7 @@ interface MentorApi {
   retryPilot: () => void
 }
 
-const KEY = 'youthera:mentor:v2'
+const KEY = 'youthera:mentor:v3'
 const PILOT_KEY = 'youthera:mentor:pilot'
 const Ctx = createContext<MentorApi | null>(null)
 
