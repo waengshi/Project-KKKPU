@@ -1,0 +1,30 @@
+// Подпись и номер версии для APK. Подключается к android/app/build.gradle при сборке
+// (.github/workflows/apk.yml), потому что папку android/ Capacitor создаёт заново каждый раз.
+// Ключ и пароли приходят только из переменных окружения (секреты GitHub) и в репозиторий не попадают.
+android {
+    defaultConfig {
+        // Номер сборки GitHub Actions: каждая новая версия выше предыдущей, Android ставит её поверх
+        def run = System.getenv("GITHUB_RUN_NUMBER")
+        if (run) {
+            versionCode run.toInteger()
+            versionName "1.0." + run
+        }
+    }
+
+    def keystore = System.getenv("ANDROID_KEYSTORE_FILE")
+    if (keystore) {
+        signingConfigs {
+            release {
+                storeFile file(keystore)
+                storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+            }
+        }
+        buildTypes {
+            release {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+}

@@ -27,10 +27,13 @@ https://github.com/waengshi/youthera-semey/releases/latest/download/youthera-sem
 
 Workflow `.github/workflows/apk.yml` при каждом коммите в `main`:
 `npm ci` → тесты → `npm run build` (адрес базы и publishable-ключ — из переменных репозитория
-`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`) → `npx cap add android` → значок и заставка из
-`android-res/` → `./gradlew assembleDebug` → релиз `apk-<номер сборки>` с файлом `youthera-semey.apk`.
+`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`) → `npx cap add android` → значок, заставка и
+`MainActivity.java` из `android-res/` → ключ подписи → `./gradlew assembleRelease` → проверка подписи
+`apksigner` → релиз `apk-<номер сборки>` с файлом `youthera-semey.apk`.
 
-Папка `android/` не хранится в репозитории: её каждый раз создаёт Capacitor.
+Папка `android/` не хранится в репозитории: её каждый раз создаёт Capacitor. Подпись и номер версии
+подключаются к ней из `android-res/signing.gradle`. Версия приложения — `1.0.<номер сборки>`, `versionCode`
+растёт с каждой сборкой, поэтому Android принимает новую версию как обновление.
 
 ## Защита от белого экрана
 
@@ -42,12 +45,47 @@ Workflow `.github/workflows/apk.yml` при каждом коммите в `main
 
 ## Подпись и обновления
 
-Сейчас собирается debug-версия, а её ключ создаётся заново на каждой сборке GitHub. Поэтому новую
-версию поверх старой Android не поставит: старую нужно удалить. Для хакатона этого достаточно.
+Android ставит новую версию поверх старой, только если обе подписаны **одним и тем же ключом**.
+Ключ хранится в секретах GitHub и в репозиторий не попадает.
 
-Чтобы обновления ставились поверх, можно перейти на release-сборку с постоянным ключом из секретов
-репозитория (ключ и пароли — только в Settings → Secrets, не в коде). Это изменение workflow, его стоит
-сделать отдельно и проверить установкой на телефоне.
+- Секреты заданы → APK подписан постоянным ключом, обновления ставятся поверх. В описании релиза
+  указан отпечаток сертификата (SHA-256): у всех версий он должен совпадать.
+- Секретов нет → сборка не падает: APK подписан временным ключом, в Actions появляется предупреждение,
+  а в описании релиза написано, что старую версию нужно удалить перед установкой.
+- Секреты заданы с ошибкой → сборка останавливается с понятным сообщением, чтобы не выпустить APK с чужой подписью.
+
+### Как владельцу создать постоянный ключ (один раз, Windows)
+
+1. Создать ключ. Программа сама спросит пароль — придумайте надёжный и запишите в менеджер паролей:
+
+   ```powershell
+   & "C:\Program Files\Java\jre1.8.0_51\bin\keytool.exe" -genkeypair -keystore "$HOME\bagyt-release.p12" -storetype PKCS12 -alias bagyt -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=BAGYT, O=YouthEra, C=KZ"
+   ```
+
+   (путь к `keytool.exe` — из установленной Java; подойдёт любая версия Java 8+)
+
+2. Скопировать ключ в буфер обмена одной строкой base64:
+
+   ```powershell
+   [Convert]::ToBase64String([IO.File]::ReadAllBytes("$HOME\bagyt-release.p12")) | Set-Clipboard
+   ```
+
+3. GitHub → репозиторий → **Settings → Secrets and variables → Actions → New repository secret**:
+
+   | Секрет | Значение |
+   |---|---|
+   | `ANDROID_KEYSTORE_BASE64` | вставить из буфера (шаг 2) |
+   | `ANDROID_KEYSTORE_PASSWORD` | пароль из шага 1 |
+   | `ANDROID_KEY_ALIAS` | `bagyt` |
+   | `ANDROID_KEY_PASSWORD` | не обязателен: для PKCS12 совпадает с паролем хранилища |
+
+4. **Actions → APK → Run workflow**. В описании нового релиза должно быть «Подписано постоянным ключом».
+
+5. Файл `bagyt-release.p12` и пароль сохраните в надёжном месте **вне репозитория** (например, в менеджере
+   паролей и на флешке). Потеряете ключ — выпустить обновление поверх уже не получится.
+
+После перехода на постоянный ключ приложение один раз нужно переустановить (старые сборки подписаны
+временными ключами), дальше обновления ставятся поверх.
 
 ## Локальная сборка
 
@@ -58,5 +96,5 @@ npm run build
 npx cap add android        # один раз
 cp -r android-res/res/. android/app/src/main/res/
 npx cap sync android
-cd android && ./gradlew assembleDebug
+cd android && ./gradlew assembleDebug   # для проверки на своём телефоне; релиз собирает GitHub Actions
 ```

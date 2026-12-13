@@ -35,9 +35,61 @@ jobs:
           find android/app/src/main/res -name splash.png -exec cp android-res/splash.png {} \;
       - name: Восстановление после выгрузки WebView (вместо белого экрана)
         run: cp android-res/java/MainActivity.java android/app/src/main/java/kz/youthera/semey/MainActivity.java
-      - run: ./gradlew assembleDebug
+      # Постоянный ключ из секретов репозитория: тогда новые версии ставятся поверх старых.
+      # Без секретов — временный ключ (как раньше): APK работает, но обновить поверх нельзя.
+      # Как создать ключ и секреты — docs/ANDROID.md, раздел «Подпись и обновления».
+      - name: Ключ подписи
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          KS="$RUNNER_TEMP/release.jks"
+          if [ -n "$KS_B64" ] && [ -n "$KS_PASS" ] && [ -n "$KEY_ALIAS" ]; then
+            printf '%s' "$KS_B64" | tr -d '\r\n ' | base64 -d > "$KS"
+            KEY_PASS="${KEY_PASS:-$KS_PASS}"
+            if ! keytool -list -keystore "$KS" -storepass "$KS_PASS" -alias "$KEY_ALIAS" > /dev/null 2>&1; then
+              echo "::error::Секреты подписи заданы, но ключ не открывается: проверь ANDROID_KEYSTORE_BASE64, пароль и ANDROID_KEY_ALIAS (docs/ANDROID.md)"
+              exit 1
+            fi
+            echo "SIGNING=permanent" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Секреты подписи не заданы: APK подписан временным ключом, новую версию придётся ставить после удаления старой (docs/ANDROID.md)"
+            KS_PASS=$(openssl rand -hex 16)
+            echo "::add-mask::$KS_PASS"
+            KEY_PASS="$KS_PASS"
+            KEY_ALIAS=youthera
+            keytool -genkeypair -keystore "$KS" -storetype PKCS12 -alias "$KEY_ALIAS" -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "$KS_PASS" -keypass "$KEY_PASS" -dname "CN=BAGYT temporary, O=YouthEra, C=KZ"
+            echo "SIGNING=temporary" >> "$GITHUB_ENV"
+          fi
+          {
+            echo "ANDROID_KEYSTORE_FILE=$KS"
+            echo "ANDROID_KEYSTORE_PASSWORD=$KS_PASS"
+            echo "ANDROID_KEY_ALIAS=$KEY_ALIAS"
+            echo "ANDROID_KEY_PASSWORD=$KEY_PASS"
+          } >> "$GITHUB_ENV"
+          # подпись и номер версии подключаем к сгенерированному проекту
+          echo "apply from: '../../android-res/signing.gradle'" >> android/app/build.gradle
+      - run: ./gradlew assembleRelease
         working-directory: android
-      - run: cp android/app/build/outputs/apk/debug/app-debug.apk youthera-semey.apk
-      - run: gh release create "apk-${{ github.run_number }}" youthera-semey.apk --title "Android ${{ github.run_number }}" --notes "Приложение для Android" --latest
+      - name: Проверка подписи
+        run: |
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          test -f "$APK" || { echo "::error::Нет подписанного APK"; ls -R android/app/build/outputs/apk; exit 1; }
+          cp "$APK" youthera-semey.apk
+          SIGNER="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/apksigner"
+          "$SIGNER" verify --print-certs youthera-semey.apk | tee signer.txt
+          echo "CERT_SHA256=$(grep -m1 'SHA-256' signer.txt | awk '{print $NF}')" >> "$GITHUB_ENV"
+      - name: Выложить в релиз
+        run: |
+          if [ "$SIGNING" = permanent ]; then
+            NOTE="Подписано постоянным ключом: новые версии ставятся поверх. SHA-256 сертификата: $CERT_SHA256"
+          else
+            NOTE="Подписано временным ключом: перед установкой удалите прошлую версию приложения."
+          fi
+          gh release create "apk-${{ github.run_number }}" youthera-semey.apk --title "Android ${{ github.run_number }}" \
+            --notes "Приложение для Android, версия 1.0.${{ github.run_number }}. $NOTE" --latest
         env:
           GH_TOKEN: ${{ github.token }}
