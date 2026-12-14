@@ -119,7 +119,7 @@ function ChatBody({ compact = false, onLeave, autoFocus = false, ask }: ChatProp
           id={compact ? 'chat-input-dock' : 'chat-input'}
           ref={inputRef}
           rows={1}
-          maxLength={500}
+          maxLength={200}
           value={text}
           placeholder={ui.placeholder}
           onChange={(e) => setText(e.target.value)}
