@@ -10,7 +10,8 @@
     "test": "vitest run",
     "lint": "oxlint",
     "seed:sql": "node scripts/build-seed.mjs",
-    "check:secrets": "node scripts/check-secrets.mjs"
+    "check:secrets": "node scripts/check-secrets.mjs",
+    "research": "node scripts/research-summary.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.7.1",
