@@ -45,7 +45,24 @@ function ChatBody({ compact = false, onLeave, autoFocus = false, ask }: ChatProp
   const logRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
 
-  useEffect(() => { if (autoFocus) inputRef.current?.focus() }, [autoFocus])
+  // Телефон: при открытии чата клавиатуру сами не поднимаем, а пока человек печатает —
+  // прячем нижнюю панель (класс chat-typing), чтобы поле ввода и переписке хватало места
+  const touch = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches
+  const blurTimer = useRef<number | undefined>(undefined)
+  useEffect(() => { if (autoFocus && !touch) inputRef.current?.focus() }, [autoFocus, touch])
+  useEffect(() => () => {
+    window.clearTimeout(blurTimer.current)
+    document.documentElement.classList.remove('chat-typing')
+  }, [])
+  const onInputFocus = () => {
+    window.clearTimeout(blurTimer.current)
+    if (!compact && touch) document.documentElement.classList.add('chat-typing')
+    // клавиатура уменьшила экран — показываем последние сообщения
+    window.setTimeout(() => { const el = logRef.current; if (el) el.scrollTop = el.scrollHeight }, 250)
+  }
+  const onInputBlur = () => {
+    blurTimer.current = window.setTimeout(() => document.documentElement.classList.remove('chat-typing'), 120)
+  }
 
   // Новое сообщение — прокрутить вниз
   useEffect(() => {
@@ -124,9 +141,12 @@ function ChatBody({ compact = false, onLeave, autoFocus = false, ask }: ChatProp
           placeholder={ui.placeholder}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(e) } }}
+          onFocus={onInputFocus}
+          onBlur={onInputBlur}
           enterKeyHint="send"
         />
-        <button type="submit" className="send" disabled={!text.trim()} aria-label={ui.send}>
+        {/* нажатие «Отправить» не забирает фокус у поля: клавиатура не прячется, ничего не прыгает */}
+        <button type="submit" className="send" disabled={!text.trim()} aria-label={ui.send} onMouseDown={(e) => e.preventDefault()}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" /></svg>
         </button>
       </form>

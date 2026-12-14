@@ -281,13 +281,22 @@ h1, h2, h3 { margin: 0; }
   .route-actions .btn { flex: 1 1 100%; }
 }
 
-/* страница разговора: чат на весь экран */
-.app-chat main { padding-bottom: 0; }
-.mentor-page { max-width: 780px; margin: 0 auto; height: calc(100vh - var(--head-h) - 1px); height: calc(100dvh - var(--head-h) - 1px); padding: 16px 20px; }
+/* страница разговора: шапка, чат и нижняя панель стоят одной колонкой на весь экран.
+   Высоту не считаем формулой (она ломалась из-за отступа под строку состояния в приложении
+   и адресной строки браузера): чат просто занимает всё место между шапкой и панелью,
+   поэтому поле ввода всегда стоит прямо над навигацией. */
+.app-chat { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
+.app-chat .site-header { position: relative; flex: none; }
+.app-chat main { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding-bottom: 0; }
+.app-chat main > .page-in { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.mentor-page { flex: 1 1 auto; min-height: 0; width: 100%; max-width: 780px; margin: 0 auto; padding: 16px 20px; display: flex; flex-direction: column; }
+.mentor-page .chat { flex: 1 1 auto; height: auto; }
 @media (max-width: 760px) {
-  .app-chat main { padding-bottom: 0; }
-  .mentor-page { height: calc(100vh - var(--head-h) - var(--tab-h) - 1px); height: calc(100dvh - var(--head-h) - var(--tab-h) - 1px); padding: 0; }
+  .app-chat .tabbar { position: relative; flex: none; }
+  .mentor-page { padding: 0; }
   .mentor-page .chat { border: 0; border-radius: 0; }
+  /* пока набираешь сообщение на телефоне, панель прячется: место отдаём переписке и клавиатуре */
+  .chat-typing .app-chat .tabbar { display: none; }
 }
 
 /* кнопка и окно Ертіса на компьютере */
