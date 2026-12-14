@@ -133,6 +133,12 @@ describe('город и работа', () => {
     expect(JSON.stringify(r.chips)).toContain('/jobs')
     expect(JSON.stringify(r.attach)).toContain('region_id=10')
   })
+  it('вопросы про возраст и часы работы тоже про закон', () => {
+    for (const q of ['сколько часов можно работать в 15 лет', 'со скольки лет можно работать?', 'можно ли мне работать в 14', '15 жаста жұмыс істеуге бола ма?', 'Неше жастан жұмыс істеуге болады?']) {
+      expect(a(q).text.ru, q).toContain('24 часов')
+    }
+    expect(a('кем работает программист?').text.ru).toContain('Программист')
+  })
   it('маршрут профессии не уводит в парки и достопримечательности', () => {
     for (const p of ['tech', 'food', 'craft', 'care', 'biz'] as const) {
       const ids = buildRoute(data, p, 15)
